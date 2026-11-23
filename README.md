@@ -4,7 +4,7 @@
 
 | Command | Meaning |
 |---|---|
-| `Init` | Recover the exact repository/branch state after rereading `README.md`, `GPT.txt`, and `INDEX-WORTHY.txt`. |
+| `Init` | Recover the exact repository and branch state after rereading `README.md`, `GPT.txt`, and `INDEX-WORTHY.txt`. |
 | `local target <T>` | Set a branch-local target without replacing the project endpoint. |
 | `parse` | Collect ordered input without repository or proof execution. |
 | `Emit` | Remove only the latest uncompiled collected request. |
@@ -12,10 +12,10 @@
 | `compile branch` | Reconstruct an accessible branch's nodes, edges, evidence, obstructions, deltas, and CI receipts without Git mutation or local Lean. |
 | `Commit` | Synchronize branch control files and indices, then commit and push the authenticated branch. |
 | `CHANGE <G>` | Explicitly replace the project goal. No other command changes it. |
-| `go on` | Continue the current work neutrally. It does not imply compilation, branch creation, or goal change. |
+| `go on` | Continue current work neutrally. It does not imply compilation, branch creation, or goal change. |
 | `Sync Workflow` | Adopt current `main` workflow conventions while preserving branch mathematics and evidence. |
 | `Reason Sync-Main` | Produce a non-mutating plan for integrating the branch into `main`. |
-| `Sync Main` | Integrate selected branch material into `main`, followed by the required external re-audits. |
+| `Sync Main` | Integrate selected branch material into `main`, followed by required external re-audits. |
 | `strengthen <rule>` | Create a strictly stronger rule while preserving prior guarantees and provenance. |
 | `BRANCH-AUTHENTICATED` | Single-use authorization for one exact proposed branch, base revision, family, scope, endpoints, target, and merge destination. |
 
@@ -33,7 +33,7 @@ main
 │
 ├── observer/global/fefferman-b-regular-nontime-analytic
 │
-├── spine/Spine_0001/bottom              ← current branch
+├── spine/Spine_0001/bottom              ← current clicked branch
 ├── spine/Spine_0001/top                 ← not created
 │
 ├── bridge_assembler/Spine_0001/bottom/A0-to-A1
@@ -42,12 +42,11 @@ main
 ├── bridge_assembler/Spine_0001/bottom/A3-to-A4
 ├── bridge_assembler/Spine_0001/bottom/A4-to-A5
 │
-├── bridge_assembler/Spine_0001/top/...
 ├── seal/Spine_0001
 └── archive/bridge_assembler/Spine_0001/...
 ```
 
-The Bridge Assembler names above are planned only. None is authorized or created by this branch.
+The Bridge Assembler names are planned only. None was created or authorized by clicking this Spine.
 
 ## Current Spine state
 
@@ -65,31 +64,45 @@ T³ = ℝ³ / ℤ³
 
 carrying the initial datum, velocity, pressure, nonanalytic point and component, periodicity, admissibility, exact initial trace, closed-half-space `C∞` regularity, the positive-time NSE equations, and failure of right-time analyticity at `t = 0`.
 
-### Bottom nodes
+### Nodes and exact edges
 
 ```text
 A0  raw witnessed datum, velocity, pressure, point, and component
- │ E000
+ │ E000 : A0 → A1
 A1  periodic admissible data with exact initial trace
- │ E001
+ │ E001 : A1 → A2
 A2  closed-half-space classical C∞ regularity
- │ E002
+ │ E002 : A2 → A3
 A3  positive-time unforced incompressible NSE
- │ E003
+ │ E003 : A3 → A4
 A4  non-time-analyticity at the initial boundary
- │ E004
+ │ E004 : A4 → A5
 A5  exact witnessed T³ target
 ```
 
-### Conditional closure
+### Named A-Tierable inputs
+
+Every unresolved edge now has one explicit, indexed input:
+
+| Endpoint ID | Exact statement | Realization |
+|---|---|---|
+| `UE000101@1` | `A0 → A1` | Pending Bridge Assembler |
+| `UE000102@1` | `A1 → A2` | Pending Bridge Assembler |
+| `UE000103@1` | `A2 → A3` | Pending Bridge Assembler |
+| `UE000104@1` | `A3 → A4` | Pending Bridge Assembler |
+| `UE000105@1` | `A4 → A5` | Pending Bridge Assembler |
+
+The inputs are ordinary explicit structures, not typeclass premises. Nothing can be supplied invisibly.
+
+### Clicked conditional root
 
 ```lean
-conditional_bottom_closure
-  (e000 : A0 → A1)
-  (e001 : A1 → A2)
-  (e002 : A2 → A3)
-  (e003 : A3 → A4)
-  (e004 : A4 → A5) :
+Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal
+  (ue000101 : UE000101Input)
+  (ue000102 : UE000102Input)
+  (ue000103 : UE000103Input)
+  (ue000104 : UE000104Input)
+  (ue000105 : UE000105Input) :
   A0 → A5
 ```
 
@@ -97,79 +110,101 @@ conditional_bottom_closure
 |---|---|
 | Nodes formalized | `6 / 6` |
 | Exact adjacent signatures | `5 / 5` |
+| Named A-Tierable inputs | `5 / 5` |
+| Unknown structural gaps | `0` |
 | Conditional composition | `A_TIER_CONDITIONAL` |
-| Implemented bridges | `0 / 5` |
-| Clicked chain | `FALSE` |
+| Clicked chain | `TRUE` |
+| Realized clicked chain | `FALSE` |
+| Unconditional edges | `0 / 5` |
 | Spine sealed | `FALSE` |
 
-### External evidence
+## External evidence
 
-The exact source snapshot
+The exact clicked-chain source snapshot was:
 
 ```text
-e8e2759d6d0ff6ab784d56384a45a197bd66bb20
+db65a318ab3fb02831a9cf36c26da990511851e2
 ```
 
-was compiled and audited on the Netcup self-hosted runner through the pinned RH-Spine relay:
+It compiled and passed the exact theorem and transitive-axiom audit on the Netcup runner through the pinned RH-Spine relay:
 
 ```text
 Executor repository: randogelist/RH-Spine
 Executor branch:     ci/persistent-verifier-cache
-Executor commit:     c5ed018ff146b3fa7a6593b5b180b763da3ae3f9
-Workflow run:        45287259711
+Executor commit:     6c96eb87b86e4fb68ffdc5ff42cc596c994d4c62
+Workflow run:        45289608209
+Job:                 138094697695
 Result:              PASS
-Build time:          303 seconds
-Audit time:          76 seconds
+Dependency stage:    88 seconds
+Build:               309 seconds
+Audit:               58 seconds
 Root axioms:         [propext, Classical.choice, Quot.sound]
 ```
 
-The audit established exactly:
-
-```lean
-Spinal.Spine_0001.Bottom.conditional_bottom_closure
-  (e000 : E000) (e001 : E001) (e002 : E002)
-  (e003 : E003) (e004 : E004) : A0 → A5
-```
-
-It did **not** establish any of `E000`–`E004`, `A0`, `A5`, a clicked chain, an unconditional theorem, or a sealed Spine.
-
-Evidence receipt:
-
-[`evidence/Spine_0001_BOTTOM_CONDITIONAL_CLOSURE.txt`](evidence/Spine_0001_BOTTOM_CONDITIONAL_CLOSURE.txt)
-
-## CI routing diagnosis
-
-The Netcup runner label set is:
+The canonical project-owned Lean delta for the clicked adapter layer is:
 
 ```text
-[self-hosted, linux, x64, rh-spine]
+ConditionalEdgeInputs.lean  56 lines
+ClickedChain.lean            22 lines
+Total                        78V lines
 ```
 
-The runner is repository-scoped to `randogelist/RH-Spine`; therefore an identically labelled job inside `randogelist/SPINAL` cannot claim it and remains queued. The stale direct run was cancelled through the workflow concurrency group.
+Evidence:
 
-Current backend:
+- [`evidence/Spine_0001_BOTTOM_CLICKED_CHAIN.txt`](evidence/Spine_0001_BOTTOM_CLICKED_CHAIN.txt)
+- [`Spinal/Spines/Spine_0001/Bottom/EVIDENCE.json`](Spinal/Spines/Spine_0001/Bottom/EVIDENCE.json)
+- [`Spinal/Spines/Spine_0001/Bottom/CONDITIONAL_ENDPOINTS.json`](Spinal/Spines/Spine_0001/Bottom/CONDITIONAL_ENDPOINTS.json)
+
+## Evidence boundary
+
+The chain is clicked because every structural edge is represented by a named A-Tierable input and the integrated conditional composition was externally verified.
+
+It does **not** prove:
+
+```text
+A0
+E000
+E001
+E002
+E003
+E004
+A5
+```
+
+Therefore:
+
+```text
+CLICKED_CHAIN          = TRUE
+REALIZED_CLICKED_CHAIN = FALSE
+SPINE_SEALED           = FALSE
+```
+
+## CI routing
+
+The Netcup runner is repository-scoped to `randogelist/RH-Spine`, so direct self-hosted jobs in `randogelist/SPINAL` cannot claim it. The active external route is:
 
 ```text
 SPINAL pinned snapshot
   → RH-Spine relay branch
   → repository-scoped Netcup runner
-  → build and audit artifact
+  → Lean build and exact audit
+  → evidence artifact
 ```
 
-The direct SPINAL workflow is retained only as a skipped diagnostic pointer. No local Lean execution was performed.
+No local Lean execution was performed.
 
 ## Next construction work
 
-Each edge must move to its own separately authenticated Bridge Assembler branch. The next exact candidate is:
+The five conditional endpoint inputs can now be discharged independently by one-edge Bridge Assemblers. The first candidate is:
 
 ```text
 bridge_assembler/Spine_0001/bottom/A0-to-A1
 ```
 
-Its target would be exactly:
+with exact target:
 
 ```lean
 A0 → A1
 ```
 
-No new branch is authorized by the conditional closure reported here.
+Creating it requires a new exact branch request and `BRANCH-AUTHENTICATED`.
