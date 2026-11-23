@@ -50,9 +50,15 @@ Transitive axioms
     [propext, Classical.choice, Quot.sound]
 
 Line accounting
-  ConditionalEdgeInputs.lean: 56 project-owned Lean source lines
-  ClickedChain.lean: 22 project-owned Lean source lines
-  Canonical local clicked-chain delta: 78 lines
+  Physical source lines:
+    ConditionalEdgeInputs.lean: 56
+    ClickedChain.lean: 22
+    Total: 78
+
+  Canonical nonblank, noncomment Lean lines:
+    ConditionalEdgeInputs.lean: 28
+    ClickedChain.lean: 17
+    Canonical local clicked-chain delta: 45V
 
 Artifact
   GitHub artifact id: 14874650231
