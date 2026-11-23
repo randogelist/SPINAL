@@ -141,12 +141,13 @@ Audit:               58 seconds
 Root axioms:         [propext, Classical.choice, Quot.sound]
 ```
 
-The canonical project-owned Lean delta for the clicked adapter layer is:
+Line accounting distinguishes physical lines from the canonical SPINAL delta:
 
 ```text
-ConditionalEdgeInputs.lean  56 lines
-ClickedChain.lean            22 lines
-Total                        78V lines
+                              Physical   Canonical nonblank/noncomment
+ConditionalEdgeInputs.lean        56                 28
+ClickedChain.lean                  22                 17
+Total                              78                 45V
 ```
 
 Evidence:
