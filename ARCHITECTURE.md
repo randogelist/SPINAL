@@ -99,17 +99,51 @@ An unconditional assembler is merged into the corresponding Spine layer, assigne
 
 ## Clicked chain
 
-A chain is clicked when every structural edge exists in Lean and every remaining assumption is an explicit indexed A-Tierable endpoint.
+A chain is clicked when every structural edge exists in Lean, every remaining assumption is an explicit indexed A-Tierable endpoint, and the exact integrated conditional Spine root has passed external CI compilation and exact-type audit.
 
 ```text
 B_TIER_CLICK_CANDIDATE
   does not imply
 CLICKED_CHAIN
 
+PREPARED_CONDITIONAL_SPINE
+  does not imply
+CLICKED_CHAIN
+
 CLICKED_CHAIN
   does not imply
-A_TIER_UNCONDITIONAL or SPINE_SEALED
+A_TIER_UNCONDITIONAL, REALIZED_CLICKED_CHAIN, or SPINE_SEALED
 ```
+
+### Click-sign discipline
+
+The click sign is:
+
+```text
+⟐
+```
+
+It may be emitted only when all of the following are true:
+
+```text
+exact Spine source revision pinned
+all nodes formalized
+all structural edges represented by exact Lean signatures
+all unresolved edges represented by explicit indexed A-Tierable inputs
+no unknown structural gap
+integrated conditional root compiled successfully in external CI
+exact conditional-root type audit passed
+CI evidence receipt recorded
+```
+
+Therefore the click sign is forbidden while the relevant CI run is queued, pending, skipped, cancelled, or failed. Static inspection, prepared Lean source, a B-tier derivation, or a locally plausible composition is insufficient.
+
+```text
+SIGNAL("⟐") := CLICKED_CHAIN with an exact successful external CI receipt
+SIGNAL("!=!") := SPINE_SEALED
+```
+
+The two signals are not interchangeable. `⟐` certifies conditional structural clicking; `!=!` remains reserved for the frozen integrated unconditional seal.
 
 ## Lean line delta
 
