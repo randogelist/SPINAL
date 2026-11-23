@@ -1,0 +1,33 @@
+{
+  "schema": "spinal-observer-route-v1",
+  "observer_id": "OBS000001",
+  "status": "OBSERVING",
+  "scope": {
+    "kind": "GLOBAL_OR_SPINE_LAYER",
+    "spine": null,
+    "layer": null,
+    "base_revision": null
+  },
+  "entry_frontier": null,
+  "target_frontier": null,
+  "nodes": [],
+  "edges": [],
+  "tool_candidates": {
+    "identities": [],
+    "endpoints": [],
+    "bridges": []
+  },
+  "unresolved_inputs": [],
+  "all_unresolved_inputs_proposed_a_tierable": false,
+  "estimated_deltas": {
+    "bottom": null,
+    "junction": null,
+    "top": null,
+    "total": null,
+    "status": "ESTIMATED"
+  },
+  "first_obstruction": null,
+  "endpoint_requests": [],
+  "branch_proposals": [],
+  "promotion_status": "NOT_PROMOTED"
+}

@@ -10,6 +10,25 @@ SPINAL INDEX
   B000 -> B001 -> T001 -> T000
   status: OPEN_CHAIN
 
+[OBSERVER-ARCHITECTURE]
+  role: B-tier derivation of possible novel routes toward closure
+  branch families:
+    observer/global/<route-name>
+    observer/Spine_NNNN/top/<route-name>
+    observer/Spine_NNNN/bottom/<route-name>
+    observer/Spine_NNNN/junction/<route-name>
+  evidence ceiling: B_TIER
+  direct Spine mutation: forbidden
+  branch creation: requires BRANCH-AUTHENTICATED
+
+[OBSERVER-STATE]
+  active observer branches: 0
+  registered route candidates: 0
+  B-tier click candidates: 0
+  endpoint requests: 0
+  branch proposals: 0
+  first obstructions: 0
+
 [NODE-B000]
   declaration: Spinal.Dummy.B000
   layer: BOTTOM

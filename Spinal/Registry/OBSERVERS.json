@@ -1,0 +1,9 @@
+{
+  "schema": "spinal-observers-v1",
+  "active_observer": null,
+  "observers": [],
+  "route_candidates": [],
+  "endpoint_requests": [],
+  "branch_proposals": [],
+  "obstructions": []
+}
