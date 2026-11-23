@@ -7,6 +7,17 @@
       "base": "EMPTY_REPOSITORY",
       "bootstrap_authorization": "EXPLICIT_DIRECT_PUSH_INSTRUCTION",
       "scope_change_requires_reauthentication": true
+    },
+    {
+      "branch": "spine/Spine_0001/bottom",
+      "family": "SPINE_BOTTOM",
+      "base_branch": "main",
+      "base_revision": "aa1cf4f532d689dd3c78e281d521843137a98f65",
+      "authorization": "BRANCH-AUTHENTICATED",
+      "spine": "Spine_0001",
+      "layer": "BOTTOM",
+      "scope": "A0 through A5 exact nodes, conditional closure harness, and external CI linkage",
+      "scope_change_requires_reauthentication": true
     }
   ]
 }

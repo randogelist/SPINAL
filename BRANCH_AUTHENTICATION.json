@@ -1,28 +1,16 @@
 {
   "schema": "spinal-branch-auth-v1",
+  "authorization": "BRANCH-AUTHENTICATED",
   "repository": "randogelist/SPINAL",
-  "branch": "main",
-  "base": "EMPTY_REPOSITORY",
-  "family": "SPINAL_DUMMY_CONTROL_PLANE",
-  "bootstrap_authorization": "EXPLICIT_DIRECT_PUSH_INSTRUCTION",
-  "future_branch_signal": "BRANCH-AUTHENTICATED",
-  "scope": [
-    "documentation",
-    "generic Lean contracts",
-    "dummy endpoint and nodes",
-    "exact bridge signatures",
-    "conditional closure harness",
-    "registries",
-    "templates",
-    "presentation pages"
-  ],
-  "excluded": [
-    "CI workflows",
-    "Netcup configuration",
-    "edge implementations",
-    "verified endpoint realization",
-    "unconditional bridge claims",
-    "additional branches"
-  ],
+  "branch": "spine/Spine_0001/bottom",
+  "base_branch": "main",
+  "base_revision": "aa1cf4f532d689dd3c78e281d521843137a98f65",
+  "family": "SPINE_BOTTOM",
+  "spine": "Spine_0001",
+  "layer": "BOTTOM",
+  "source_observer": "observer/global/fefferman-b-regular-nontime-analytic@c4c85cd3c107c16e29909e98063544134e5163b6",
+  "exact_target": "Define A0 through A5 and externally verify the conditional A0-to-A5 composition harness for the witnessed T3 regular non-time-analytic unforced NSE target.",
+  "merge_destination": "main presentation after review; unconditional edges merge separately only after their own audits",
+  "ci_scope": "External branch CI for target, node, conditional-composition, exact-type, and axiom-surface checks",
   "scope_change_requires_reauthentication": true
 }

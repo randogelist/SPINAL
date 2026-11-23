@@ -1,0 +1,18 @@
+{
+  "schema": "spinal-spine-layer-v1",
+  "spine": "Spine_0001",
+  "layer": "BOTTOM",
+  "branch": "spine/Spine_0001/bottom",
+  "base_revision": "aa1cf4f532d689dd3c78e281d521843137a98f65",
+  "target": "Spinal.Spine_0001.Bottom.T3RegularNonTimeAnalyticUnforcedNSE",
+  "entry": "A0",
+  "destination": "A5",
+  "nodes": ["A0", "A1", "A2", "A3", "A4", "A5"],
+  "edges": ["E000", "E001", "E002", "E003", "E004"],
+  "conditional_closure": "Spinal.Spine_0001.Bottom.conditional_bottom_closure",
+  "status": "PREPARED_PENDING_EXTERNAL_CI",
+  "edge_implementations": 0,
+  "unconditional_edges": 0,
+  "clicked_chain": false,
+  "sealed": false
+}
