@@ -1,0 +1,91 @@
+{
+  "schema": "spinal-trigger-events-v1",
+  "protocol": {
+    "working_lane": {
+      "backend": "NETCUP_DIRECT_OR_RELAY",
+      "allowed_during": [
+        "CONSTRUCTING",
+        "WORKING",
+        "AMENDING",
+        "GO_ON",
+        "FAST_DIAGNOSTICS"
+      ],
+      "may_emit": [
+        "NETCUP_WORK_PASS",
+        "TRIGGER_READY"
+      ],
+      "may_not_emit": [
+        "GREEN_SIGN",
+        "CLOSED_UNCONDITIONAL",
+        "CLICKED_CHAIN",
+        "ENDPOINT_REALIZED",
+        "SPINE_SEALED"
+      ]
+    },
+    "final_ci_lane": {
+      "explicit_call": "CI call <trigger-id>",
+      "backend": "GITHUB_ACTIONS_CI",
+      "required_checks": [
+        "EXACT_SOURCE_REVISION_PIN",
+        "EXACT_TARGET_PIN",
+        "EXTERNAL_COMPILATION",
+        "EXACT_TYPE_AUDIT",
+        "TRANSITIVE_AXIOM_AUDIT",
+        "TOOLCHAIN_AND_DEPENDENCY_PINS",
+        "RUN_JOB_ARTIFACT_RECEIPT"
+      ],
+      "success_status": "CI_CERTIFIED",
+      "failure_status": "CI_FAILED"
+    },
+    "green_sign": "🟢",
+    "green_sign_rule": "Only CI_CERTIFIED trigger events may emit the green sign."
+  },
+  "trigger_kinds": [
+    "BRIDGE_CLOSURE",
+    "CLICKED_CHAIN",
+    "ENDPOINT_REALIZATION",
+    "SPINE_SEAL"
+  ],
+  "statuses": [
+    "OPEN",
+    "WORKING",
+    "TRIGGER_READY",
+    "CI_REQUESTED",
+    "CI_RUNNING",
+    "CI_FAILED",
+    "CI_CERTIFIED"
+  ],
+  "events": [
+    {
+      "id": "TRG000001",
+      "kind": "CLICKED_CHAIN",
+      "spine": "Spine_0001",
+      "layer": "BOTTOM",
+      "branch": "spine/Spine_0001/bottom",
+      "source_revision": "db65a318ab3fb02831a9cf36c26da990511851e2",
+      "target_theorem": "Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal",
+      "expected_type": "UE000101Input -> UE000102Input -> UE000103Input -> UE000104Input -> UE000105Input -> A0 -> A5",
+      "status": "CI_CERTIFIED",
+      "ci": {
+        "repository": "randogelist/RH-Spine",
+        "branch": "ci/persistent-verifier-cache",
+        "commit": "6c96eb87b86e4fb68ffdc5ff42cc596c994d4c62",
+        "run_id": 45289608209,
+        "job_id": 138094697695,
+        "result": "PASS",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "artifact_id": 14874650231,
+        "artifact_sha256": "37fbf2580f07e2e07c421970787b3642f0bb486b95f2dae1248fe7624404d4db"
+      },
+      "signals": [
+        "🟢",
+        "⟐"
+      ],
+      "presentation": "🟢 ⟐"
+    }
+  ]
+}
