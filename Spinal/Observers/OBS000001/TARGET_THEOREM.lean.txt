@@ -63,13 +63,11 @@ def PositiveTimeUnforcedNSEOnT3
               spatialDerivative j (fun z : T3Cover => u z t i) y) x) -
       spatialDerivative i (fun y : T3Cover => p y t) x)
 
-/-- A fully explicit Lean witness for a global, classically regular, unforced
-periodic Navier–Stokes solution on `T³` whose time trace is smooth but not real
-analytic at the initial boundary.
+/-- A fully explicit Lean witness for the canonical Fourier shear on `T³`.
 
-The structure carries the actual datum, velocity, pressure, and the point and
-component witnessing failure of time analyticity. Thus the theorem is not just
-a negated package statement: it produces a concrete solution object.
+The structure carries the mathematical data as fields, but also pins them to
+the source construction. This makes later bridges able to use both the abstract
+witness interface and the exact Methlib objects.
 -/
 structure T3RegularNonTimeAnalyticNSEWitness
     (ν : PositiveViscosity realAnalysis) where
@@ -79,11 +77,22 @@ structure T3RegularNonTimeAnalyticNSEWitness
   nonanalyticPoint : T3Cover
   nonanalyticComponent : Fin 3
 
+  initialIsShearDatum :
+    initial = CondFeffB.shearDatum
+  velocityIsShear :
+    velocity = CondFeffB.shearVelocity ν.val
+  pressureIsZero :
+    pressure = zeroPressure
+  nonanalyticPointIsOrigin :
+    nonanalyticPoint = 0
+  nonanalyticComponentIsFirst :
+    nonanalyticComponent = 0
+
   initialAdmissible :
     admissibleInitial realAnalysis .periodic initial
-  velocityPeriodic :
+  velocityDescendsToT3 :
     vectorPeriodic realAnalysis velocity
-  pressurePeriodic :
+  pressureDescendsToT3 :
     pressurePeriodic realAnalysis pressure
   initialTrace :
     ∀ x : T3Cover, velocity x 0 = initial x
@@ -102,24 +111,16 @@ structure T3RegularNonTimeAnalyticNSEWitness
 
 /-- Exact target proposition for the reconstruction Spine.
 
-For every positive viscosity, produce a witnessed global `C∞` periodic solution
-on `T³ × [0,∞)` of the unforced NSE which is not real analytic in time at
-`t = 0` at some explicitly carried point and component.
+For every positive viscosity, produce the canonical Fourier-shear witness as a
+global `C∞` periodic solution on `T³ × [0,∞)` of the unforced NSE, together
+with an explicit point and component at which its time trace is not real
+analytic at `t = 0`.
 -/
 def T3RegularNonTimeAnalyticUnforcedNSE : Prop :=
   ∀ ν : PositiveViscosity realAnalysis,
     Nonempty (T3RegularNonTimeAnalyticNSEWitness ν)
 
-/-- Canonical theorem declaration to be proved on the eventual seal branch.
-
-Expected concrete witness for each `ν`:
-
-  initial              := CondFeffB.shearDatum
-  velocity             := CondFeffB.shearVelocity ν.val
-  pressure             := zeroPressure
-  nonanalyticPoint     := 0
-  nonanalyticComponent := 0
--/
+/-- Canonical theorem declaration to be proved on the eventual seal branch. -/
 -- theorem T3_REGULAR_NON_TIME_ANALYTIC_UNFORCED_NSE :
 --     T3RegularNonTimeAnalyticUnforcedNSE := by
 --   ...
