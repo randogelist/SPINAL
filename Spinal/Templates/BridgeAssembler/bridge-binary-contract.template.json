@@ -1,0 +1,63 @@
+{
+  "schema": "SPINAL_BRIDGE_BINARY_CONTRACT_V1",
+  "bridge_id": "BR000001",
+  "version": 1,
+  "call_id": "BR000001@1",
+  "spine": "Spine_0001",
+  "layer": "BOTTOM",
+  "source": {
+    "node_id": "A0",
+    "declaration": "Spinal.Spine_0001.Bottom.A0",
+    "interface_module": "Spinal.ArchivedBridges.BR000001.SourceEndpoint",
+    "interface_source": "BinaryTrace/SourceEndpoint.lean",
+    "statement_sha256": "<sha256-of-canonical-source-statement>"
+  },
+  "destination": {
+    "node_id": "A1",
+    "declaration": "Spinal.Spine_0001.Bottom.A1",
+    "interface_module": "Spinal.ArchivedBridges.BR000001.DestinationEndpoint",
+    "interface_source": "BinaryTrace/DestinationEndpoint.lean",
+    "statement_sha256": "<sha256-of-canonical-destination-statement>"
+  },
+  "bridge": {
+    "module": "Spinal.ArchivedBridges.BR000001.Bridge",
+    "theorem": "Spinal.ArchivedBridges.BR000001.bridge",
+    "source_file": "BinaryTrace/Bridge.lean",
+    "audit_file": "BinaryTrace/ExactAudit.lean",
+    "exact_type": "Spinal.Spine_0001.Bottom.A0 -> Spinal.Spine_0001.Bottom.A1"
+  },
+  "support_source_files": [],
+  "compiled_modules": [
+    "Spinal.ArchivedBridges.BR000001.SourceEndpoint",
+    "Spinal.ArchivedBridges.BR000001.DestinationEndpoint",
+    "Spinal.ArchivedBridges.BR000001.Bridge"
+  ],
+  "pins": {
+    "source_repository": "randogelist/SPINAL",
+    "source_branch": "bridge_assembler/Spine_0001/bottom/A0-to-A1",
+    "source_commit": "<40-hex-commit>",
+    "source_tree_sha256": "<sha256>",
+    "lean_toolchain": "leanprover/lean4:v4.33.1",
+    "lean_binary_sha256": "<sha256>",
+    "mathlib_revision": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "lake_manifest_sha256": "<sha256>"
+  },
+  "trust": {
+    "allowed_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "forbid_sorry_ax": true,
+    "forbid_extra_premises": true
+  },
+  "line_delta": {
+    "canonical_lean_lines": null,
+    "status": "MEASUREMENT_PENDING"
+  },
+  "publication": {
+    "github_artifact_retention_days": 90,
+    "publish_ghcr": true,
+    "ghcr_repository": "ghcr.io/randogelist/spinal-bridge-binaries"
+  }
+}
