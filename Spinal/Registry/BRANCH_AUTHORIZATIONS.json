@@ -1,0 +1,12 @@
+{
+  "schema": "spinal-branch-authorizations-v1",
+  "authorizations": [
+    {
+      "branch": "main",
+      "family": "SPINAL_DUMMY_CONTROL_PLANE",
+      "base": "EMPTY_REPOSITORY",
+      "bootstrap_authorization": "EXPLICIT_DIRECT_PUSH_INSTRUCTION",
+      "scope_change_requires_reauthentication": true
+    }
+  ]
+}

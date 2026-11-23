@@ -1,0 +1,9 @@
+{
+  "schema": "spinal-nodes-v1",
+  "nodes": [
+    {"id":"Spine_0000:B000","layer":"BOTTOM","declaration":"Spinal.Dummy.B000","bottom_lines":0,"status":"LEAN_DECLARED"},
+    {"id":"Spine_0000:B001","layer":"BOTTOM","declaration":"Spinal.Dummy.B001","bottom_lines":null,"status":"LEAN_DECLARED"},
+    {"id":"Spine_0000:T001","layer":"TOP","declaration":"Spinal.Dummy.T001","top_lines":null,"status":"LEAN_DECLARED"},
+    {"id":"Spine_0000:T000","layer":"TOP","declaration":"Spinal.Dummy.T000","top_lines":0,"status":"LEAN_DECLARED"}
+  ]
+}

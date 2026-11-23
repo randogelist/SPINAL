@@ -1,0 +1,61 @@
+SPINAL INDEX
+============
+
+[PROJECT-0000]
+  DUMMY-CLICK-0000
+  role: architecture learning fixture
+  mathematical significance: none
+
+[SPINE-0000]
+  B000 -> B001 -> T001 -> T000
+  status: OPEN_CHAIN
+
+[NODE-B000]
+  declaration: Spinal.Dummy.B000
+  layer: BOTTOM
+  statement: True
+  bottom_lines: 0
+
+[NODE-B001]
+  declaration: Spinal.Dummy.B001
+  layer: BOTTOM
+  statement: forall n : Nat, n = n
+  bottom_lines: UNKNOWN
+
+[NODE-T001]
+  declaration: Spinal.Dummy.T001
+  layer: TOP
+  statement: forall n : Nat, n + 0 = n
+  top_lines: UNKNOWN
+
+[NODE-T000]
+  declaration: Spinal.Dummy.T000
+  layer: TOP
+  statement: Spinal.Dummy.Target
+  top_lines: 0
+
+[EDGE-E000]
+  B000 -> B001
+  status: PROPOSED
+  delta: UNKNOWN
+
+[EDGE-E001]
+  B001 -> T001
+  status: PROPOSED
+  anticipated endpoint input: UE000001@1
+  delta: UNKNOWN
+
+[EDGE-E002]
+  T001 -> T000
+  status: PROPOSED
+  delta: UNKNOWN
+
+[UE000001@1]
+  statement: forall n : Nat, n + 0 = n
+  status: A_TIERABLE
+  realization: PENDING
+
+[CONDITIONAL-CLOSURE]
+  theorem: Spinal.Dummy.conditionalClosure
+  role: structural composition harness
+  verification: NOT_RUN

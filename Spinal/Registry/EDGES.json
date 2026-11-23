@@ -1,0 +1,8 @@
+{
+  "schema": "spinal-edges-v1",
+  "edges": [
+    {"id":"Spine_0000:E000","layer":"BOTTOM","source":"B000","destination":"B001","exact_signature":"Spinal.Dummy.E000","status":"PROPOSED","lean_delta":null},
+    {"id":"Spine_0000:E001","layer":"JUNCTION","source":"B001","destination":"T001","exact_signature":"Spinal.Dummy.E001","status":"PROPOSED","anticipated_inputs":["UE000001@1"],"lean_delta":null},
+    {"id":"Spine_0000:E002","layer":"TOP","source":"T001","destination":"T000","exact_signature":"Spinal.Dummy.E002","status":"PROPOSED","lean_delta":null}
+  ]
+}

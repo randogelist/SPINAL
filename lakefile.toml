@@ -1,0 +1,6 @@
+name = "spinal"
+version = "0.1.0"
+defaultTargets = ["Spinal"]
+
+[[lean_lib]]
+name = "Spinal"

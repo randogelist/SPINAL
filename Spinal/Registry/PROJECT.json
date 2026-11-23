@@ -1,0 +1,10 @@
+{
+  "schema": "spinal-project-v1",
+  "project_id": "DUMMY-CLICK-0000",
+  "name": "Dummy clicked-chain learning project",
+  "endpoint": "Spinal.Dummy.Target",
+  "spine": "Spine_0000",
+  "status": "OPEN_CHAIN",
+  "ci": "NOT_CONFIGURED",
+  "mathematical_claim": "NONE"
+}

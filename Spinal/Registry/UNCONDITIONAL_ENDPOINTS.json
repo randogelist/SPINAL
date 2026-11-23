@@ -1,0 +1,15 @@
+{
+  "schema": "spinal-unconditional-endpoints-v1",
+  "endpoints": [
+    {
+      "id": "UE000001",
+      "version": 1,
+      "call_id": "UE000001@1",
+      "statement": "Spinal.Dummy.AddZeroEndpoint.Statement",
+      "input": "Spinal.Dummy.AddZeroEndpoint.Input",
+      "status": "A_TIERABLE",
+      "realization_status": "PENDING",
+      "fixture_only": true
+    }
+  ]
+}

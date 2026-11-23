@@ -1,0 +1,28 @@
+{
+  "schema": "spinal-branch-auth-v1",
+  "repository": "randogelist/SPINAL",
+  "branch": "main",
+  "base": "EMPTY_REPOSITORY",
+  "family": "SPINAL_DUMMY_CONTROL_PLANE",
+  "bootstrap_authorization": "EXPLICIT_DIRECT_PUSH_INSTRUCTION",
+  "future_branch_signal": "BRANCH-AUTHENTICATED",
+  "scope": [
+    "documentation",
+    "generic Lean contracts",
+    "dummy endpoint and nodes",
+    "exact bridge signatures",
+    "conditional closure harness",
+    "registries",
+    "templates",
+    "presentation pages"
+  ],
+  "excluded": [
+    "CI workflows",
+    "Netcup configuration",
+    "edge implementations",
+    "verified endpoint realization",
+    "unconditional bridge claims",
+    "additional branches"
+  ],
+  "scope_change_requires_reauthentication": true
+}

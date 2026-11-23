@@ -1,0 +1,15 @@
+{
+  "schema": "spinal-spines-v1",
+  "active_spine": "Spine_0000",
+  "spines": [
+    {
+      "id": "Spine_0000",
+      "project": "DUMMY-CLICK-0000",
+      "bottom_anchor": "B000",
+      "bottom_frontier": "B001",
+      "top_frontier": "T001",
+      "target": "T000",
+      "status": "OPEN_CHAIN"
+    }
+  ]
+}
