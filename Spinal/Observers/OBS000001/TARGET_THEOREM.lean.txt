@@ -1,0 +1,127 @@
+/-
+STATIC OBSERVER TARGET — NOT YET COMPILED
+
+Source pin:
+  randogelist/Methlib@4813604a46179c745b82f51bee51a186e9f4cc2d
+
+This file fixes the exact target proposition and witness structure. It does not
+assert the theorem and carries no A-tier status.
+-/
+
+import COND_FEFF_B_OBSTRUCT
+
+noncomputable section
+open Set Fefferman Fefferman.ConcreteReal
+open scoped BigOperators ContDiff
+
+namespace Spinal.FeffermanBObserver
+
+/-- Source-compatible Lean representation of `T³ = ℝ³ / ℤ³`.
+
+The Methlib source works with lifts to `ℝ³ = Fin 3 → ℝ`; descent to `T³` is
+expressed by invariance under the unit coordinate shifts encoded by
+`initialPeriodic`, `vectorPeriodic`, and `pressurePeriodic`.
+-/
+abbrev T3Cover := RSpace
+
+/-- The canonical zero pressure used by the explicit shear witness. -/
+def zeroPressure : RPressure := fun _ _ => 0
+
+/-- Classical `C∞` regularity on the closed time half-space. This is deliberately
+`∞`, not the stronger analytic top order `⊤` used by the historical package. -/
+def CInfinityVelocityOnT3ClosedHalfSpace (u : RVelocity) : Prop :=
+  ∀ i : Fin 3,
+    ContDiffOn ℝ ∞
+      (fun z : T3Cover × ℝ => u z.1 z.2 i)
+      {z : T3Cover × ℝ | 0 ≤ z.2}
+
+/-- Classical `C∞` pressure regularity on `T³ × [0,∞)`. -/
+def CInfinityPressureOnT3ClosedHalfSpace (p : RPressure) : Prop :=
+  ContDiffOn ℝ ∞
+    (fun z : T3Cover × ℝ => p z.1 z.2)
+    {z : T3Cover × ℝ | 0 ≤ z.2}
+
+/-- The unforced incompressible Navier–Stokes equations on the periodic cover,
+required for every strictly positive time. Periodicity makes these equations a
+statement on `T³`; the boundary value at `t = 0` is supplied separately by the
+initial-trace field of the witness. -/
+def PositiveTimeUnforcedNSEOnT3
+    (ν : PositiveViscosity realAnalysis)
+    (u : RVelocity)
+    (p : RPressure) : Prop :=
+  (∀ x : T3Cover, ∀ t : ℝ, 0 < t →
+    (∑ j : Fin 3,
+      spatialDerivative j (fun y : T3Cover => u y t j) x) = 0) ∧
+  (∀ x : T3Cover, ∀ t : ℝ, 0 < t → ∀ i : Fin 3,
+    deriv (fun r : ℝ => u x r i) t +
+      (∑ j : Fin 3,
+        u x t j * spatialDerivative j (fun y : T3Cover => u y t i) x) =
+      ν.val *
+        (∑ j : Fin 3,
+          spatialDerivative j
+            (fun y : T3Cover =>
+              spatialDerivative j (fun z : T3Cover => u z t i) y) x) -
+      spatialDerivative i (fun y : T3Cover => p y t) x)
+
+/-- A fully explicit Lean witness for a global, classically regular, unforced
+periodic Navier–Stokes solution on `T³` whose time trace is smooth but not real
+analytic at the initial boundary.
+
+The structure carries the actual datum, velocity, pressure, and the point and
+component witnessing failure of time analyticity. Thus the theorem is not just
+a negated package statement: it produces a concrete solution object.
+-/
+structure T3RegularNonTimeAnalyticNSEWitness
+    (ν : PositiveViscosity realAnalysis) where
+  initial : RInitial
+  velocity : RVelocity
+  pressure : RPressure
+  nonanalyticPoint : T3Cover
+  nonanalyticComponent : Fin 3
+
+  initialAdmissible :
+    admissibleInitial realAnalysis .periodic initial
+  velocityPeriodic :
+    vectorPeriodic realAnalysis velocity
+  pressurePeriodic :
+    pressurePeriodic realAnalysis pressure
+  initialTrace :
+    ∀ x : T3Cover, velocity x 0 = initial x
+
+  velocityCInfinity :
+    CInfinityVelocityOnT3ClosedHalfSpace velocity
+  pressureCInfinity :
+    CInfinityPressureOnT3ClosedHalfSpace pressure
+  solvesPositiveTimeNSE :
+    PositiveTimeUnforcedNSEOnT3 ν velocity pressure
+
+  notTimeAnalyticAtInitialBoundary :
+    ¬ AnalyticWithinAt ℝ
+      (fun t : ℝ => velocity nonanalyticPoint t nonanalyticComponent)
+      (Ici 0) 0
+
+/-- Exact target proposition for the reconstruction Spine.
+
+For every positive viscosity, produce a witnessed global `C∞` periodic solution
+on `T³ × [0,∞)` of the unforced NSE which is not real analytic in time at
+`t = 0` at some explicitly carried point and component.
+-/
+def T3RegularNonTimeAnalyticUnforcedNSE : Prop :=
+  ∀ ν : PositiveViscosity realAnalysis,
+    Nonempty (T3RegularNonTimeAnalyticNSEWitness ν)
+
+/-- Canonical theorem declaration to be proved on the eventual seal branch.
+
+Expected concrete witness for each `ν`:
+
+  initial              := CondFeffB.shearDatum
+  velocity             := CondFeffB.shearVelocity ν.val
+  pressure             := zeroPressure
+  nonanalyticPoint     := 0
+  nonanalyticComponent := 0
+-/
+-- theorem T3_REGULAR_NON_TIME_ANALYTIC_UNFORCED_NSE :
+--     T3RegularNonTimeAnalyticUnforcedNSE := by
+--   ...
+
+end Spinal.FeffermanBObserver
