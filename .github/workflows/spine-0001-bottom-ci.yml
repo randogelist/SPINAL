@@ -23,26 +23,31 @@ concurrency:
 
 jobs:
   conditional-closure:
-    name: "External compile + exact conditional closure audit"
-    runs-on: ubuntu-latest
+    name: "Netcup compile + exact conditional closure audit"
+    runs-on: [self-hosted, linux, x64, rh-spine]
     timeout-minutes: 60
+    env:
+      SPINAL_VERIFIER_CHANNEL: spine-0001-bottom
     steps:
-      - name: Checkout exact Spine revision
+      - name: Checkout exact Spine revision without deleting warm build state
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          clean: false
 
-      - name: Install pinned Lean toolchain
+      - name: Resolve pinned Lean toolchain
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 \
-            https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-            -sSf | sh -s -- -y --default-toolchain none
+          if ! command -v elan >/dev/null 2>&1; then
+            curl --fail --location --retry 3 \
+              https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+              -sSf | sh -s -- -y --default-toolchain none
+          fi
           export PATH="$HOME/.elan/bin:$PATH"
           elan toolchain install "$(cat lean-toolchain)"
           lean --version
 
-      - name: Resolve pinned Mathlib dependency and cache
+      - name: Resolve pinned Mathlib dependency and binary cache
         run: |
           set -euo pipefail
           export PATH="$HOME/.elan/bin:$PATH"
