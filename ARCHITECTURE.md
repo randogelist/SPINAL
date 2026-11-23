@@ -17,25 +17,9 @@ observer/Spine_NNNN/bottom/<route-name>
 observer/Spine_NNNN/junction/<route-name>
 ```
 
-An observer reads pinned project state and may use, as research inputs:
+An observer reads pinned project state and may use the current registries, pinned Spine revisions, indexed identities and endpoints, archived bridges, historical evidence, and obstruction reports.
 
-- the current `main` node and edge registries;
-- one or more pinned Spine revisions;
-- indexed identities;
-- indexed or realized unconditional endpoints;
-- archived callable bridges;
-- historical evidence and obstruction reports.
-
-The observer's purpose is to derive an ordered candidate route in native mathematical language. A route packet should identify:
-
-1. entry or source frontier;
-2. proposed ordered nodes;
-3. proposed edge directions and intended signatures;
-4. identities, endpoints, and archived bridges that may support each edge;
-5. unresolved premises and their A-Tierability classification;
-6. estimated Lean-line deltas;
-7. first derivation obstruction, when present;
-8. branch requests needed to turn accepted portions into construction work.
+The observer derives an ordered candidate route in native mathematical language. It identifies nodes, exact intended edge directions, possible tools, unresolved premises, A-Tierability, prospective Lean deltas, the first derivation obstruction, and exact branch requests for accepted construction work.
 
 Observer derivation follows the first-obstruction rule:
 
@@ -60,13 +44,7 @@ REJECTED
 ARCHIVED
 ```
 
-A `B_TIER_ROUTE_CANDIDATE` is a native-language route with ordered nodes and individually reasoned proposed edges. It is not Lean-closed.
-
-A `B_TIER_CLICK_CANDIDATE` is a B-tier route with no anonymous structural gap and whose remaining assumptions are all proposed indexed A-Tierable endpoints. It is still not a `CLICKED_CHAIN`; clicked status requires exact Lean edges plus externally verified conditional composition.
-
-Observers may request endpoints and may prepare branch proposals. They may not create those branches. Every observer branch and every later Spine, Bridge Assembler, identity, endpoint, or seal branch requires its own exact `BRANCH-AUTHENTICATED` authorization.
-
-Observer output never merges directly into a Spine as proof material. Accepted route components are promoted by opening separately authenticated construction branches. The observer is then retained as provenance and may be archived.
+A B-tier candidate never implies Lean closure, bridge closure, A-tier evidence, clicked status, or a sealed Spine.
 
 ## Spine geometry
 
@@ -89,7 +67,7 @@ A Bridge Assembler receives only:
 3. exact required signature `source → destination`;
 4. pinned source revisions.
 
-An unconditional assembler is merged into the corresponding Spine layer, assigned a bridge ID, and archived.
+A Bridge Assembler constructs exactly one edge. Once its mathematical candidate is complete it becomes `TRIGGER_READY`, not yet `CLOSED_UNCONDITIONAL`. Only the final CI certification run may promote it to `CLOSED_UNCONDITIONAL`, after which it is merged, assigned a bridge ID, and archived.
 
 ## Reusable tools
 
@@ -97,16 +75,134 @@ An unconditional assembler is merged into the corresponding Spine layer, assigne
 - `UENNNNNN@v`: endpoint tool, possibly A-Tierable before realization.
 - `BRNNNNNN@v`: frozen unconditional bridge package.
 
+## Two verification lanes
+
+SPINAL separates rapid construction verification from final milestone certification.
+
+### 1. Netcup work lane
+
+The Netcup Lean environment may be invoked while constructing, amending, debugging, or continuing with `go on`.
+
+It may:
+
+```text
+compile microscopic candidates
+compile changed modules
+return errors and diagnostics
+retain warm dependency and project state
+confirm intermediate exact types
+identify that a trigger candidate is ready
+```
+
+Its statuses include:
+
+```text
+WORKING
+NETCUP_WORK_PASS
+TRIGGER_READY
+```
+
+A direct Netcup pass is useful working evidence, but it does not itself authorize a final project milestone:
+
+```text
+NETCUP_WORK_PASS
+  does not imply
+CLOSED_UNCONDITIONAL
+CLICKED_CHAIN
+ENDPOINT_REALIZED
+SPINE_SEALED
+```
+
+No green sign is emitted from the work lane.
+
+### 2. Final trigger CI lane
+
+Trigger-event kinds are:
+
+```text
+BRIDGE_CLOSURE
+CLICKED_CHAIN
+ENDPOINT_REALIZATION
+SPINE_SEAL
+```
+
+Once construction reaches the exact candidate, the event is marked:
+
+```text
+TRIGGER_READY
+```
+
+It is still not called closed, clicked, realized, or sealed. When final certification is explicitly called, SPINAL performs:
+
+```text
+pin exact source revision
+pin event ID, target theorem, and expected exact type
+invoke GitHub Actions CI
+externally compile the canonical target
+run exact-type audit
+run transitive-axiom audit
+record dependency/toolchain pins
+record run, job, artifact, and digest
+promote only on success
+```
+
+The canonical explicit command is:
+
+```text
+CI call <trigger-id>
+```
+
+Equivalent explicit instructions to finalize or certify a named trigger have the same meaning.
+
+Trigger states are:
+
+```text
+OPEN
+WORKING
+TRIGGER_READY
+CI_REQUESTED
+CI_RUNNING
+CI_FAILED
+CI_CERTIFIED
+```
+
+Only `CI_CERTIFIED` allows the final semantic milestone to be asserted.
+
+## Green-sign discipline
+
+The general final certification sign is:
+
+```text
+🟢
+```
+
+It may be emitted only when the exact trigger source and target have passed the final GitHub Actions CI run and the immutable evidence receipt has been recorded.
+
+Event-specific presentations are:
+
+```text
+🟢 ⟐              CI-certified clicked chain
+🟢 BRIDGE-CLOSED  CI-certified unconditional bridge
+🟢 ENDPOINT       CI-certified endpoint realization
+🟢 !=!            CI-certified integrated sealed Spine
+```
+
+The sign is forbidden while the final event run is queued, pending, running, skipped, cancelled, or failed, and is also forbidden for source or target mismatches and missing axiom audits.
+
 ## Clicked chain
 
-A chain is clicked when every structural edge exists in Lean, every remaining assumption is an explicit indexed A-Tierable endpoint, and the exact integrated conditional Spine root has passed external CI compilation and exact-type audit.
+A chain is clicked when every structural edge exists in Lean, every remaining assumption is an explicit indexed A-Tierable endpoint, there is no unknown structural gap, and the exact integrated conditional root has passed the final trigger CI lane.
 
 ```text
 B_TIER_CLICK_CANDIDATE
   does not imply
 CLICKED_CHAIN
 
-PREPARED_CONDITIONAL_SPINE
+NETCUP_WORK_PASS
+  does not imply
+CLICKED_CHAIN
+
+TRIGGER_READY
   does not imply
 CLICKED_CHAIN
 
@@ -115,35 +211,19 @@ CLICKED_CHAIN
 A_TIER_UNCONDITIONAL, REALIZED_CLICKED_CHAIN, or SPINE_SEALED
 ```
 
-### Click-sign discipline
-
 The click sign is:
 
 ```text
 ⟐
 ```
 
-It may be emitted only when all of the following are true:
+For final presentation it is paired with the green certification sign:
 
 ```text
-exact Spine source revision pinned
-all nodes formalized
-all structural edges represented by exact Lean signatures
-all unresolved edges represented by explicit indexed A-Tierable inputs
-no unknown structural gap
-integrated conditional root compiled successfully in external CI
-exact conditional-root type audit passed
-CI evidence receipt recorded
+🟢 ⟐
 ```
 
-Therefore the click sign is forbidden while the relevant CI run is queued, pending, skipped, cancelled, or failed. Static inspection, prepared Lean source, a B-tier derivation, or a locally plausible composition is insufficient.
-
-```text
-SIGNAL("⟐") := CLICKED_CHAIN with an exact successful external CI receipt
-SIGNAL("!=!") := SPINE_SEALED
-```
-
-The two signals are not interchangeable. `⟐` certifies conditional structural clicking; `!=!` remains reserved for the frozen integrated unconditional seal.
+`!=!` remains reserved for an integrated sealed Spine, and likewise requires its own final CI certification before presentation as `🟢 !=!`.
 
 ## Lean line delta
 
