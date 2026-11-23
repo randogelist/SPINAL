@@ -2,6 +2,9 @@
 STATIC OBSERVER CANDIDATE — NOT COMPILED
 Source pin: randogelist/Methlib@4813604a46179c745b82f51bee51a186e9f4cc2d
 No A-tier status is claimed.
+
+The exact T³ witness structure and target proposition are fixed in
+`TARGET_THEOREM.lean.txt`.
 -/
 
 import PeriodicShearTrace
@@ -14,37 +17,6 @@ open scoped BigOperators ContDiff
 
 namespace Spinal.FeffermanBObserver
 open CondFeffB
-
-/-- Corrected classical all-order regularity, distinct from the source package's
-    analytic top-order requirement. -/
-def CInfinityClosedHalfSpace (u : RVelocity) : Prop :=
-  ∀ i : Fin 3,
-    ContDiffOn ℝ ∞
-      (fun z : RSpace × ℝ => u z.1 z.2 i)
-      {z : RSpace × ℝ | 0 ≤ z.2}
-
-/-- Positive-time unforced periodic NSE structure. The boundary time is handled
-    by the continuous initial trace rather than an ambient two-sided derivative. -/
-def PositiveTimePeriodicNSE
-    (ν : PositiveViscosity realAnalysis) (u : RVelocity) (u₀ : RInitial) : Prop :=
-  vectorPeriodic realAnalysis u ∧
-  (∀ x : RSpace, u x 0 = u₀ x) ∧
-  (∀ x : RSpace, ∀ t : ℝ, 0 < t →
-    (∑ j : Fin 3, dxV u j j t x) = 0) ∧
-  (∀ x : RSpace, ∀ t : ℝ, 0 < t → ∀ i : Fin 3,
-    deriv (fun r => u x r i) t +
-      (∑ j : Fin 3, u x t j * dxV u j i t x) =
-      ν.val * (∑ j : Fin 3, dxxV u j i t x))
-
-/-- Primary endpoint requested by the user. -/
-def RegularNonTimeAnalyticPeriodicNSEShear : Prop :=
-  admissibleInitial realAnalysis .periodic shearDatum ∧
-  ∀ ν : PositiveViscosity realAnalysis,
-    CInfinityClosedHalfSpace (shearVelocity ν.val) ∧
-    PositiveTimePeriodicNSE ν (shearVelocity ν.val) shearDatum ∧
-    ¬ AnalyticWithinAt ℝ
-      (fun t => shearProfile ν.val t 0)
-      (Ici 0) 0
 
 /-- Proposed cumulative Spine nodes. -/
 def A0 : Prop :=
@@ -79,10 +51,14 @@ def A3 : Prop := A2 ∧
 
 def A4 : Prop := A3 ∧
   ∀ ν : PositiveViscosity realAnalysis,
-    CInfinityClosedHalfSpace (shearVelocity ν.val)
+    CInfinityVelocityOnT3ClosedHalfSpace (shearVelocity ν.val)
 
-def A5 : Prop := RegularNonTimeAnalyticPeriodicNSEShear
+/-- Primary theorem target: for every positive viscosity, a concrete witnessed
+`C∞` unforced periodic NSE shear on `T³` whose initial time trace is not real
+analytic. See `TARGET_THEOREM.lean.txt` for the full structure. -/
+def A5 : Prop := T3RegularNonTimeAnalyticUnforcedNSE
 
+/-- Optional comparison suffix toward the historical package obstruction. -/
 def A6 : Prop := A5 ∧
   ∀ (ν : PositiveViscosity realAnalysis) (s : Solution realAnalysis),
     globalSolution realAnalysis .periodic ν shearDatum
