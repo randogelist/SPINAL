@@ -1,0 +1,62 @@
+SPINAL_SPINE_0001_BOTTOM_CONDITIONAL_CLOSURE
+STATUS=A_TIER_CONDITIONAL
+RESULT=PASS
+
+Scope
+  Repository: randogelist/SPINAL
+  Branch: spine/Spine_0001/bottom
+  Source commit: e8e2759d6d0ff6ab784d56384a45a197bd66bb20
+  Layer: BOTTOM
+  Entry: Spinal.Spine_0001.Bottom.A0
+  Destination: Spinal.Spine_0001.Bottom.A5
+
+Exact conditional root
+  Spinal.Spine_0001.Bottom.conditional_bottom_closure
+    (e000 : E000)
+    (e001 : E001)
+    (e002 : E002)
+    (e003 : E003)
+    (e004 : E004) :
+    A0 -> A5
+
+External verification
+  Executor repository: randogelist/RH-Spine
+  Executor branch: ci/persistent-verifier-cache
+  Executor commit: c5ed018ff146b3fa7a6593b5b180b763da3ae3f9
+  Workflow: .github/workflows/spinal-spine-0001-bottom-relay.yml
+  Run: 45287259711
+  Job: 138086688058
+  Runner: Netcup self-hosted label set [self-hosted, linux, x64, rh-spine]
+  Result: SUCCESS
+
+Pinned snapshot
+  SPINAL_EXPECTED_SHA=e8e2759d6d0ff6ab784d56384a45a197bd66bb20
+  Snapshot validation: PASS
+  Lean toolchain: leanprover/lean4:v4.33.1
+  Mathlib revision: v4.33.1
+
+Timing
+  Conditional module build: 303 seconds
+  Exact target and axiom audit: 76 seconds
+
+Audit output
+  Spinal.Spine_0001.Bottom.T3RegularNonTimeAnalyticNSEWitness (nu : PositiveViscosity) : Type
+  Spinal.Spine_0001.Bottom.T3RegularNonTimeAnalyticUnforcedNSE : Prop
+  Spinal.Spine_0001.Bottom.conditional_bottom_closure
+    (e000 : E000) (e001 : E001) (e002 : E002) (e003 : E003)
+    (e004 : E004) : A0 -> A5
+
+Transitive axioms
+  [propext, Classical.choice, Quot.sound]
+
+Artifact
+  GitHub artifact id: 14873765023
+  Name: spinal-relay-spine-0001-bottom-c5ed018ff146b3fa7a6593b5b180b763da3ae3f9-1
+  Digest: sha256:417d2a752691b11a7012941d6e9bff395d2431925f8aa8d2c72548d54ec02f54
+
+Interpretation
+  The Bottom Spine is conditionally closed: supplying the five exact adjacent
+  bridge terms E000 through E004 yields A0 -> A5.
+
+  This receipt does NOT establish any edge implementation, A0, A5, a clicked
+  chain, an unconditional theorem, or a sealed Spine.
