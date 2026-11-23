@@ -1,9 +1,24 @@
 {
   "schema": "spinal-observers-v1",
-  "active_observer": null,
-  "observers": [],
-  "route_candidates": [],
-  "endpoint_requests": [],
-  "branch_proposals": [],
-  "obstructions": []
+  "active_observer": "OBS000001",
+  "observers": [
+    {
+      "id": "OBS000001",
+      "branch": "observer/global/fefferman-b-regular-nontime-analytic",
+      "family": "GLOBAL",
+      "status": "B_TIER_CLICK_CANDIDATE",
+      "base_revision": "4fa81da7f4ea9c1d5956b44ed125904c01c7f53d",
+      "source_revision": "4813604a46179c745b82f51bee51a186e9f4cc2d",
+      "candidate_spine": "Spine_0001",
+      "primary_endpoint": "A5.RegularNonTimeAnalyticPeriodicNSEShear",
+      "optional_root": "A8.NotFeffermanB",
+      "first_derivation_obstruction": null,
+      "first_formalization_gap": "E003:CInfinityClosedHalfSpace",
+      "lean_verification": "NOT_RUN"
+    }
+  ],
+  "route_candidates": ["Spinal/Observers/OBS000001/ROUTE_CANDIDATES.json"],
+  "endpoint_requests": ["Spinal/Observers/OBS000001/ENDPOINT_REQUESTS.json"],
+  "branch_proposals": ["Spinal/Observers/OBS000001/BRANCH_PROPOSALS.json"],
+  "obstructions": ["Spinal/Observers/OBS000001/OBSTRUCTIONS.md"]
 }

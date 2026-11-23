@@ -1,0 +1,110 @@
+/-
+STATIC OBSERVER CANDIDATE — NOT COMPILED
+Source pin: randogelist/Methlib@4813604a46179c745b82f51bee51a186e9f4cc2d
+No A-tier status is claimed.
+-/
+
+import PeriodicShearTrace
+import PeriodicShearComparison
+import COND_FEFF_B_OBSTRUCT
+
+noncomputable section
+open Set Fefferman Fefferman.ConcreteReal
+open scoped BigOperators ContDiff
+
+namespace Spinal.FeffermanBObserver
+open CondFeffB
+
+/-- Corrected classical all-order regularity, distinct from the source package's
+    analytic top-order requirement. -/
+def CInfinityClosedHalfSpace (u : RVelocity) : Prop :=
+  ∀ i : Fin 3,
+    ContDiffOn ℝ ∞
+      (fun z : RSpace × ℝ => u z.1 z.2 i)
+      {z : RSpace × ℝ | 0 ≤ z.2}
+
+/-- Positive-time unforced periodic NSE structure. The boundary time is handled
+    by the continuous initial trace rather than an ambient two-sided derivative. -/
+def PositiveTimePeriodicNSE
+    (ν : PositiveViscosity realAnalysis) (u : RVelocity) (u₀ : RInitial) : Prop :=
+  vectorPeriodic realAnalysis u ∧
+  (∀ x : RSpace, u x 0 = u₀ x) ∧
+  (∀ x : RSpace, ∀ t : ℝ, 0 < t →
+    (∑ j : Fin 3, dxV u j j t x) = 0) ∧
+  (∀ x : RSpace, ∀ t : ℝ, 0 < t → ∀ i : Fin 3,
+    deriv (fun r => u x r i) t +
+      (∑ j : Fin 3, u x t j * dxV u j i t x) =
+      ν.val * (∑ j : Fin 3, dxxV u j i t x))
+
+/-- Primary endpoint requested by the user. -/
+def RegularNonTimeAnalyticPeriodicNSEShear : Prop :=
+  admissibleInitial realAnalysis .periodic shearDatum ∧
+  ∀ ν : PositiveViscosity realAnalysis,
+    CInfinityClosedHalfSpace (shearVelocity ν.val) ∧
+    PositiveTimePeriodicNSE ν (shearVelocity ν.val) shearDatum ∧
+    ¬ AnalyticWithinAt ℝ
+      (fun t => shearProfile ν.val t 0)
+      (Ici 0) 0
+
+/-- Proposed cumulative Spine nodes. -/
+def A0 : Prop :=
+  admissibleInitial realAnalysis .periodic shearDatum ∧
+  ∀ ν : PositiveViscosity realAnalysis,
+    vectorPeriodic realAnalysis (shearVelocity ν.val) ∧
+    ∀ x : RSpace, shearVelocity ν.val x 0 = shearDatum x
+
+def A1 : Prop := A0 ∧
+  ∀ ν : PositiveViscosity realAnalysis,
+    (∀ i : Fin 3,
+      ContinuousOn
+        (fun z : RSpace × ℝ => shearVelocity ν.val z.1 z.2 i)
+        {z : RSpace × ℝ | 0 ≤ z.2}) ∧
+    (∀ t : ℝ, 0 ≤ t → ContDiff ℝ 2 (shearProfile ν.val t)) ∧
+    (∀ t : ℝ, 0 < t → ∀ y : ℝ,
+      HasDerivAt (fun s => shearProfile ν.val s y)
+        (ν.val * shearCurvature ν.val t y) t) ∧
+    (∀ t : ℝ, 0 ≤ t → ∀ y : ℝ,
+      |shearSlope ν.val t y| ≤ shearSlopeBound)
+
+def A2 : Prop := A1 ∧
+  ∀ ν : PositiveViscosity realAnalysis, ∀ m : ℕ,
+    |iteratedDerivWithin m
+      (fun t => shearProfile ν.val t 0) (Ici 0) 0| =
+      PeriodicShear.moment (4 * Real.pi ^ 2 * ν.val) m
+
+def A3 : Prop := A2 ∧
+  ∀ ν : PositiveViscosity realAnalysis,
+    ¬ AnalyticWithinAt ℝ
+      (fun t => shearProfile ν.val t 0) (Ici 0) 0
+
+def A4 : Prop := A3 ∧
+  ∀ ν : PositiveViscosity realAnalysis,
+    CInfinityClosedHalfSpace (shearVelocity ν.val)
+
+def A5 : Prop := RegularNonTimeAnalyticPeriodicNSEShear
+
+def A6 : Prop := A5 ∧
+  ∀ (ν : PositiveViscosity realAnalysis) (s : Solution realAnalysis),
+    globalSolution realAnalysis .periodic ν shearDatum
+      (zeroForce realAnalysis) s →
+    ∀ t : ℝ, 0 ≤ t →
+      s.velocity 0 t = shearVelocity ν.val 0 t
+
+def A7 : Prop :=
+  ∀ ν : PositiveViscosity realAnalysis,
+    ¬ hasGlobalSolution realAnalysis .periodic ν shearDatum
+      (zeroForce realAnalysis)
+
+def A8 : Prop := ¬ Fefferman.B realAnalysis
+
+/-- Exact proposed bridge signatures. -/
+def E000 : Prop := A0 → A1
+def E001 : Prop := A1 → A2
+def E002 : Prop := A2 → A3
+def E003 : Prop := A3 → A4
+def E004 : Prop := A4 → A5
+def E005 : Prop := A5 → A6
+def E006 : Prop := A6 → A7
+def E007 : Prop := A7 → A8
+
+end Spinal.FeffermanBObserver

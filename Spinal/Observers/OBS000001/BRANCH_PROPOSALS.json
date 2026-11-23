@@ -1,0 +1,17 @@
+{
+  "schema": "spinal-observer-branch-proposals-v1",
+  "observer_id": "OBS000001",
+  "base_for_future_requests": {
+    "branch": "main",
+    "observed_revision": "aa1cf4f532d689dd3c78e281d521843137a98f65",
+    "note": "Re-resolve main before authentication; a changed base requires the request to be refreshed."
+  },
+  "proposals": [
+    {"id":"BRREQ000002","branch":"spine/Spine_0001/bottom","family":"SPINE_BOTTOM","scope":"A0 through A5 node declarations and conditional closure harness","status":"AUTHENTICATION_REQUIRED"},
+    {"id":"BRREQ000003","branch":"spine/Spine_0001/top","family":"SPINE_TOP","scope":"A5 through A8 node declarations and conditional closure harness","status":"AUTHENTICATION_REQUIRED"},
+    {"id":"BRREQ000004","branch_pattern":"bridge_assembler/Spine_0001/bottom/A0-to-A1 through A4-to-A5","family":"BRIDGE_ASSEMBLER","count":5,"scope":"Exactly one pinned edge per branch","status":"AUTHENTICATION_REQUIRED"},
+    {"id":"BRREQ000005","branch_pattern":"bridge_assembler/Spine_0001/top/A5-to-A6 through A7-to-A8","family":"BRIDGE_ASSEMBLER","count":3,"scope":"Exactly one pinned edge per branch","status":"AUTHENTICATION_REQUIRED"},
+    {"id":"BRREQ000006","branch":"seal/Spine_0001","family":"SEAL","scope":"Load eight frozen bridge IDs, compose A0 to A8, audit root type and transitive axioms, benchmark parallel loading","status":"AUTHENTICATION_REQUIRED"}
+  ],
+  "branches_created_by_observer": []
+}

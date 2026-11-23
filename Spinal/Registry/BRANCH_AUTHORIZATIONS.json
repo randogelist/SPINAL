@@ -7,6 +7,16 @@
       "base": "EMPTY_REPOSITORY",
       "bootstrap_authorization": "EXPLICIT_DIRECT_PUSH_INSTRUCTION",
       "scope_change_requires_reauthentication": true
+    },
+    {
+      "branch": "observer/global/fefferman-b-regular-nontime-analytic",
+      "family": "OBSERVER",
+      "base_branch": "main",
+      "base_revision": "4fa81da7f4ea9c1d5956b44ed125904c01c7f53d",
+      "authorization": "BRANCH-AUTHENTICATED",
+      "authorization_status": "CONSUMED_FOR_BRANCH_CREATION",
+      "target": "Regular non-time-analytic periodic Fefferman-B shear reconstruction route",
+      "scope_change_requires_reauthentication": true
     }
   ]
 }

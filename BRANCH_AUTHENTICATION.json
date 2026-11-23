@@ -1,28 +1,37 @@
 {
   "schema": "spinal-branch-auth-v1",
   "repository": "randogelist/SPINAL",
-  "branch": "main",
-  "base": "EMPTY_REPOSITORY",
-  "family": "SPINAL_DUMMY_CONTROL_PLANE",
-  "bootstrap_authorization": "EXPLICIT_DIRECT_PUSH_INSTRUCTION",
-  "future_branch_signal": "BRANCH-AUTHENTICATED",
-  "scope": [
-    "documentation",
-    "generic Lean contracts",
-    "dummy endpoint and nodes",
-    "exact bridge signatures",
-    "conditional closure harness",
-    "registries",
-    "templates",
-    "presentation pages"
+  "branch": "observer/global/fefferman-b-regular-nontime-analytic",
+  "base_branch": "main",
+  "base_revision": "4fa81da7f4ea9c1d5956b44ed125904c01c7f53d",
+  "family": "OBSERVER",
+  "scope": "GLOBAL",
+  "authorization_signal": "BRANCH-AUTHENTICATED",
+  "authorization_status": "CONSUMED_FOR_BRANCH_CREATION",
+  "source_pin": {
+    "repository": "randogelist/Methlib",
+    "revision": "4813604a46179c745b82f51bee51a186e9f4cc2d",
+    "path": "NSE_ABCD_UNCONDITIONAL_IMPLICATION/v0_25_0/Fefferman_B_D_ostruct"
+  },
+  "exact_target": "Define the regular non-time-analytic periodic shear endpoint packets, validate an eight-edge B-tier route, estimate Lean deltas, and emit separately authenticated Spine, Bridge Assembler, seal, and external-verifier requests.",
+  "permitted_outputs": [
+    "OBSERVATION.md",
+    "ROUTE_CANDIDATES.json",
+    "ENDPOINT_REQUESTS.json",
+    "BRANCH_PROPOSALS.json",
+    "OBSTRUCTIONS.md",
+    "static proposed Lean signatures",
+    "CI experiment specification"
   ],
   "excluded": [
-    "CI workflows",
-    "Netcup configuration",
-    "edge implementations",
-    "verified endpoint realization",
-    "unconditional bridge claims",
-    "additional branches"
+    "local Lean or Lake execution",
+    "Lean verification claims",
+    "CI workflow creation",
+    "Spine mutation",
+    "Bridge Assembler branch creation",
+    "seal creation",
+    "merge of proof material into main"
   ],
+  "merge_destination": "main observer registry and presentation only",
   "scope_change_requires_reauthentication": true
 }

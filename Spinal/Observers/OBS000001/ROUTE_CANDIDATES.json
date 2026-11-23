@@ -1,0 +1,46 @@
+{
+  "schema": "spinal-observer-route-v1",
+  "observer_id": "OBS000001",
+  "route_id": "ROUTE000001",
+  "status": "B_TIER_CLICK_CANDIDATE",
+  "scope": {
+    "kind": "GLOBAL",
+    "spine": "Spine_0001",
+    "base_revision": "4fa81da7f4ea9c1d5956b44ed125904c01c7f53d",
+    "source_revision": "4813604a46179c745b82f51bee51a186e9f4cc2d"
+  },
+  "entry_frontier": "A0",
+  "primary_target_frontier": "A5",
+  "optional_target_frontier": "A8",
+  "nodes": [
+    {"id":"A0","summary":"Explicit admissible periodic shear datum, periodic velocity, exact initial trace","formalization":"PROPOSED_EXACT_TYPE"},
+    {"id":"A1","summary":"A0 plus source-supported continuity, spatial C2, positive-time heat equation, slope control","formalization":"PROPOSED_EXACT_TYPE"},
+    {"id":"A2","summary":"A1 plus exact right-time jet/Fourier-moment identity","formalization":"PROPOSED_EXACT_TYPE"},
+    {"id":"A3","summary":"A2 plus nonanalytic initial time trace","formalization":"PROPOSED_EXACT_TYPE"},
+    {"id":"A4","summary":"A3 plus joint C-infinity regularity on the closed half-space","formalization":"PROPOSED_EXACT_TYPE"},
+    {"id":"A5","summary":"Packaged regular non-time-analytic positive-time periodic NSE shear","formalization":"PROPOSED_EXACT_TYPE"},
+    {"id":"A6","summary":"A5 plus candidate-origin equality from periodic energy comparison","formalization":"PROPOSED_EXACT_TYPE"},
+    {"id":"A7","summary":"No v0.25.0 analytic periodic package witness for shearDatum","formalization":"SOURCE_NAMED_ENDPOINT"},
+    {"id":"A8","summary":"Negation of Fefferman.B realAnalysis","formalization":"SOURCE_NAMED_ROOT"}
+  ],
+  "edges": [
+    {"id":"E000","signature":"A0 -> A1","derivation":"Collect PeriodicShearProfile and PeriodicShearHeat declarations","status":"A_TIERABLE_SOURCE_REPACKAGING","estimated_lean_delta":"20-45E"},
+    {"id":"E001","signature":"A1 -> A2","derivation":"Apply abs_shearTraceJet_eq_moment for each viscosity and order","status":"A_TIERABLE_SOURCE_REPACKAGING","estimated_lean_delta":"8-18E"},
+    {"id":"E002","signature":"A2 -> A3","derivation":"Combine analyticRight_normalized_bound, jet identity, and moment_no_factorial_bound","status":"A_TIERABLE_SOURCE_REPACKAGING","estimated_lean_delta":"20-40E"},
+    {"id":"E003","signature":"A3 -> A4","derivation":"General mixed-mode derivative formulas plus summable exponential majorants imply ContDiffOn R infinity","status":"A_TIERABLE_NEW_FORMALIZATION","estimated_lean_delta":"120-240E"},
+    {"id":"E004","signature":"A4 -> A5","derivation":"Package C-infinity, periodicity, trace, divergence-free structure, zero convection, and heat equation as positive-time NSE","status":"A_TIERABLE_SOURCE_SUPPORTED","estimated_lean_delta":"45-100E"},
+    {"id":"E005","signature":"A5 -> A6","derivation":"Reuse periodic difference-energy comparison and candidate_origin_eq_shear","status":"A_TIERABLE_SOURCE_REPACKAGING","estimated_lean_delta":"10-30E"},
+    {"id":"E006","signature":"A6 -> A7","derivation":"Any package witness has an analytic time trace; A6 identifies it with the nonanalytic shear trace","status":"A_TIERABLE_SOURCE_REPACKAGING","estimated_lean_delta":"20-45E"},
+    {"id":"E007","signature":"A7 -> A8","derivation":"Use shearDatum admissibility to negate PeriodicZeroForceGlobalRegularity, then transport through its equivalence with B","status":"A_TIERABLE_SOURCE_REPACKAGING","estimated_lean_delta":"12-30E"}
+  ],
+  "all_unresolved_inputs_proposed_a_tierable": true,
+  "estimated_deltas": {
+    "bottom":"213-443E",
+    "top":"42-105E",
+    "total":"255-548E",
+    "status":"ESTIMATED"
+  },
+  "first_obstruction": null,
+  "verification_obstruction": "No source-matched external Lean 4.33.1 verifier is configured for this branch.",
+  "promotion_status": "NOT_PROMOTED"
+}
