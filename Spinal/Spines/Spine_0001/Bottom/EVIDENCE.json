@@ -1,44 +1,62 @@
 {
-  "schema": "spinal-conditional-closure-evidence-v1",
-  "status": "A_TIER_CONDITIONAL",
+  "schema": "spinal-bottom-evidence-v2",
+  "status": "CLICKED_CHAIN",
   "source": {
     "repository": "randogelist/SPINAL",
     "branch": "spine/Spine_0001/bottom",
-    "commit": "e8e2759d6d0ff6ab784d56384a45a197bd66bb20"
+    "commit": "db65a318ab3fb02831a9cf36c26da990511851e2"
   },
-  "exact_root": {
+  "structural_root": {
     "theorem": "Spinal.Spine_0001.Bottom.conditional_bottom_closure",
     "type": "(e000 : E000) -> (e001 : E001) -> (e002 : E002) -> (e003 : E003) -> (e004 : E004) -> A0 -> A5",
+    "prior_run_id": 45287259711
+  },
+  "clicked_root": {
+    "theorem": "Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal",
+    "type": "UE000101Input -> UE000102Input -> UE000103Input -> UE000104Input -> UE000105Input -> A0 -> A5",
+    "input_ids": [
+      "UE000101@1",
+      "UE000102@1",
+      "UE000103@1",
+      "UE000104@1",
+      "UE000105@1"
+    ],
     "axioms": ["propext", "Classical.choice", "Quot.sound"]
   },
   "external_verifier": {
     "repository": "randogelist/RH-Spine",
     "branch": "ci/persistent-verifier-cache",
-    "commit": "c5ed018ff146b3fa7a6593b5b180b763da3ae3f9",
-    "run_id": 45287259711,
-    "job_id": 138086688058,
+    "commit": "6c96eb87b86e4fb68ffdc5ff42cc596c994d4c62",
+    "run_id": 45289608209,
+    "job_id": 138094697695,
     "runner": "rh-spine-main",
     "result": "PASS"
   },
   "toolchain": {
     "lean": "4.33.1",
-    "lean_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
-    "mathlib_tag": "v4.33.1",
-    "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474"
+    "mathlib_tag": "v4.33.1"
   },
   "timing_seconds": {
-    "dependency_cache": 73,
-    "conditional_build": 303,
-    "audit": 76
+    "dependency": 88,
+    "clicked_chain_build": 309,
+    "audit": 58
   },
   "artifact": {
-    "id": 14873765023,
-    "sha256": "417d2a752691b11a7012941d6e9bff395d2431925f8aa8d2c72548d54ec02f54"
+    "id": 14874650231,
+    "name": "spinal-relay-spine-0001-bottom-click-6c96eb87b86e4fb68ffdc5ff42cc596c994d4c62-1",
+    "sha256": "37fbf2580f07e2e07c421970787b3642f0bb486b95f2dae1248fe7624404d4db"
+  },
+  "line_delta": {
+    "conditional_edge_inputs": 56,
+    "clicked_chain_composition": 22,
+    "canonical_local_total": 78
   },
   "limits": {
     "implemented_edges": 0,
     "unconditional_edges": 0,
-    "clicked_chain": false,
+    "unknown_structural_gaps": 0,
+    "clicked_chain": true,
+    "realized_clicked_chain": false,
     "spine_sealed": false
   }
 }
