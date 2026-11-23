@@ -47,9 +47,12 @@
     "sha256": "37fbf2580f07e2e07c421970787b3642f0bb486b95f2dae1248fe7624404d4db"
   },
   "line_delta": {
-    "conditional_edge_inputs": 56,
-    "clicked_chain_composition": 22,
-    "canonical_local_total": 78
+    "physical_source_lines": 78,
+    "canonical_nonblank_noncomment_lines": 45,
+    "canonical_breakdown": {
+      "conditional_edge_inputs": 28,
+      "clicked_chain_composition": 17
+    }
   },
   "limits": {
     "implemented_edges": 0,
