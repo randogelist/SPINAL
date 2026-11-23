@@ -56,8 +56,10 @@ SPINAL INDEX
     58 seconds
   root axioms:
     [propext, Classical.choice, Quot.sound]
-  canonical clicked-chain Lean delta:
-    78 lines
+  physical clicked-chain source lines:
+    78
+  canonical nonblank, noncomment Lean delta:
+    45V
   artifact:
     14874650231
     sha256:37fbf2580f07e2e07c421970787b3642f0bb486b95f2dae1248fe7624404d4db
