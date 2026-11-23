@@ -1,0 +1,71 @@
+SPINAL_SPINE_0001_BOTTOM_CLICKED_CHAIN
+STATUS=CLICKED_CHAIN
+TIER=A_TIER_CONDITIONAL
+RESULT=PASS
+
+Scope
+  Repository: randogelist/SPINAL
+  Branch: spine/Spine_0001/bottom
+  Source commit: db65a318ab3fb02831a9cf36c26da990511851e2
+  Layer: BOTTOM
+  Entry: Spinal.Spine_0001.Bottom.A0
+  Destination: Spinal.Spine_0001.Bottom.A5
+
+Named unresolved inputs
+  UE000101@1 : A0 -> A1
+  UE000102@1 : A1 -> A2
+  UE000103@1 : A2 -> A3
+  UE000104@1 : A3 -> A4
+  UE000105@1 : A4 -> A5
+
+Exact clicked root
+  Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal
+    (ue000101 : UE000101Input)
+    (ue000102 : UE000102Input)
+    (ue000103 : UE000103Input)
+    (ue000104 : UE000104Input)
+    (ue000105 : UE000105Input) :
+    A0 -> A5
+
+External verification
+  Executor repository: randogelist/RH-Spine
+  Executor branch: ci/persistent-verifier-cache
+  Executor commit: 6c96eb87b86e4fb68ffdc5ff42cc596c994d4c62
+  Workflow run: 45289608209
+  Job: 138094697695
+  Runner: Netcup self-hosted label set [self-hosted, linux, x64, rh-spine]
+  Result: SUCCESS
+
+Pinned environment
+  Lean: 4.33.1
+  Mathlib: v4.33.1
+
+Timing
+  Dependency stage: 88 seconds
+  Clicked-chain build: 309 seconds
+  Exact type and axiom audit: 58 seconds
+
+Transitive axioms
+  conditional_edge_chain_to_goal:
+    [propext, Classical.choice, Quot.sound]
+
+Line accounting
+  ConditionalEdgeInputs.lean: 56 project-owned Lean source lines
+  ClickedChain.lean: 22 project-owned Lean source lines
+  Canonical local clicked-chain delta: 78 lines
+
+Artifact
+  GitHub artifact id: 14874650231
+  Name: spinal-relay-spine-0001-bottom-click-6c96eb87b86e4fb68ffdc5ff42cc596c994d4c62-1
+  Digest: sha256:37fbf2580f07e2e07c421970787b3642f0bb486b95f2dae1248fe7624404d4db
+
+Interpretation
+  Every structural edge from A0 to A5 is now represented by one explicit,
+  indexed, A-Tierable input and the complete conditional composition has been
+  externally compiled and audited. Therefore the Bottom route is a CLICKED_CHAIN.
+
+Limits
+  None of E000 through E004 is realized unconditionally.
+  A0 and A5 are not proved.
+  REALIZED_CLICKED_CHAIN is false.
+  SPINE_SEALED is false.
