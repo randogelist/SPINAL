@@ -12,14 +12,66 @@
 | `compile branch` | Reconstruct an accessible branch's nodes, edges, evidence, obstructions, deltas, and CI receipts without Git mutation or local Lean. |
 | `Commit` | Synchronize branch control files and indices, then commit and push the authenticated branch. |
 | `CHANGE <G>` | Explicitly replace the project goal. No other command changes it. |
-| `go on` | Continue current work neutrally. It does not imply compilation, branch creation, or goal change. |
+| `go on` | Continue current work neutrally. Netcup verification may be used while continuing, but this does not finalize a milestone. |
+| `CI call <trigger-id>` | Run the final GitHub Actions certification for an exact trigger-ready bridge, clicked chain, endpoint realization, or seal candidate. |
 | `Sync Workflow` | Adopt current `main` workflow conventions while preserving branch mathematics and evidence. |
 | `Reason Sync-Main` | Produce a non-mutating plan for integrating the branch into `main`. |
 | `Sync Main` | Integrate selected branch material into `main`, followed by required external re-audits. |
 | `strengthen <rule>` | Create a strictly stronger rule while preserving prior guarantees and provenance. |
 | `BRANCH-AUTHENTICATED` | Single-use authorization for one exact proposed branch, base revision, family, scope, endpoints, target, and merge destination. |
 
-Verification modes:
+## Verification lanes
+
+### Netcup work lane
+
+Netcup may be invoked while constructing, debugging, amending, or continuing with `go on`.
+
+It may compile candidates, return diagnostics, retain warm state, and report:
+
+```text
+NETCUP_WORK_PASS
+TRIGGER_READY
+```
+
+These are working states only. A Netcup pass does not by itself authorize:
+
+```text
+CLOSED_UNCONDITIONAL
+CLICKED_CHAIN
+ENDPOINT_REALIZED
+SPINE_SEALED
+```
+
+### Final trigger CI lane
+
+Once a candidate trigger is complete, it is marked `TRIGGER_READY`. It is not yet called closed, clicked, realized, or sealed.
+
+The explicit call is:
+
+```text
+CI call <trigger-id>
+```
+
+The final GitHub Actions run must pin the exact source revision and target, externally compile the canonical theorem, audit the exact type and transitive axioms, and record the run, job, artifact, and digest.
+
+Only a successful `CI_CERTIFIED` event receives the green sign:
+
+```text
+🟢
+```
+
+Event-specific presentations are:
+
+```text
+🟢 ⟐              clicked chain
+🟢 BRIDGE-CLOSED  unconditional bridge
+🟢 ENDPOINT       realized endpoint
+🟢 !=!            sealed Spine
+```
+
+No green sign is permitted for queued, running, failed, cancelled, skipped, source-mismatched, or merely direct-Netcup runs.
+
+Reserved verifier modes:
 
 ```text
 [fast]     changed-module diagnostics only; no Last-Good or evidence promotion
@@ -82,7 +134,7 @@ A5  exact witnessed T³ target
 
 ### Named A-Tierable inputs
 
-Every unresolved edge now has one explicit, indexed input:
+Every unresolved edge has one explicit indexed input:
 
 | Endpoint ID | Exact statement | Realization |
 |---|---|---|
@@ -113,12 +165,14 @@ Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal
 | Named A-Tierable inputs | `5 / 5` |
 | Unknown structural gaps | `0` |
 | Conditional composition | `A_TIER_CONDITIONAL` |
+| Trigger ID | `TRG000001` |
+| Trigger status | `CI_CERTIFIED` |
 | Clicked chain | `TRUE` |
 | Realized clicked chain | `FALSE` |
 | Unconditional edges | `0 / 5` |
 | Spine sealed | `FALSE` |
 
-## External evidence
+## Final CI evidence for `TRG000001`
 
 The exact clicked-chain source snapshot was:
 
@@ -126,7 +180,7 @@ The exact clicked-chain source snapshot was:
 db65a318ab3fb02831a9cf36c26da990511851e2
 ```
 
-It compiled and passed the exact theorem and transitive-axiom audit on the Netcup runner through the pinned RH-Spine relay:
+It compiled and passed the exact theorem and transitive-axiom audit in GitHub Actions on the Netcup runner through the pinned RH-Spine relay:
 
 ```text
 Executor repository: randogelist/RH-Spine
@@ -141,6 +195,10 @@ Audit:               58 seconds
 Root axioms:         [propext, Classical.choice, Quot.sound]
 ```
 
+Therefore the valid final presentation for this trigger is:
+
+# 🟢 ⟐
+
 Line accounting distinguishes physical lines from the canonical SPINAL delta:
 
 ```text
@@ -152,13 +210,14 @@ Total                              78                 45V
 
 Evidence:
 
+- [`Spinal/Registry/TRIGGER_EVENTS.json`](Spinal/Registry/TRIGGER_EVENTS.json)
 - [`evidence/Spine_0001_BOTTOM_CLICKED_CHAIN.txt`](evidence/Spine_0001_BOTTOM_CLICKED_CHAIN.txt)
 - [`Spinal/Spines/Spine_0001/Bottom/EVIDENCE.json`](Spinal/Spines/Spine_0001/Bottom/EVIDENCE.json)
 - [`Spinal/Spines/Spine_0001/Bottom/CONDITIONAL_ENDPOINTS.json`](Spinal/Spines/Spine_0001/Bottom/CONDITIONAL_ENDPOINTS.json)
 
 ## Evidence boundary
 
-The chain is clicked because every structural edge is represented by a named A-Tierable input and the integrated conditional composition was externally verified.
+The chain is clicked because every structural edge is represented by a named A-Tierable input and the integrated conditional composition passed final CI certification.
 
 It does **not** prove:
 
@@ -182,12 +241,12 @@ SPINE_SEALED           = FALSE
 
 ## CI routing
 
-The Netcup runner is repository-scoped to `randogelist/RH-Spine`, so direct self-hosted jobs in `randogelist/SPINAL` cannot claim it. The active external route is:
+The Netcup runner is repository-scoped to `randogelist/RH-Spine`, so direct self-hosted jobs in `randogelist/SPINAL` cannot claim it. The active route is:
 
 ```text
 SPINAL pinned snapshot
   → RH-Spine relay branch
-  → repository-scoped Netcup runner
+  → GitHub Actions job on the Netcup runner
   → Lean build and exact audit
   → evidence artifact
 ```
@@ -196,7 +255,9 @@ No local Lean execution was performed.
 
 ## Next construction work
 
-The five conditional endpoint inputs can now be discharged independently by one-edge Bridge Assemblers. The first candidate is:
+The five conditional endpoint inputs can now be discharged independently by one-edge Bridge Assemblers. During their construction, direct Netcup verification is allowed. When an edge reaches `TRIGGER_READY`, it must receive a separate final `CI call <trigger-id>` before it may be called `CLOSED_UNCONDITIONAL` or receive `🟢 BRIDGE-CLOSED`.
+
+The first candidate is:
 
 ```text
 bridge_assembler/Spine_0001/bottom/A0-to-A1
