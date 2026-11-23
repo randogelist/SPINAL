@@ -1,16 +1,24 @@
-name: "[SPINAL][Spine_0001][BOTTOM][CONDITIONAL]"
-run-name: "[SPINAL][Spine_0001][A0→A5][CONDITIONAL] ${{ github.sha }}"
+name: "[SPINAL][Spine_0001][BOTTOM][DIRECT-RUNNER-DISABLED]"
+run-name: "[SPINAL][Spine_0001][DIRECT-RUNNER-DISABLED] ${{ github.sha }}"
+
+# The Netcup runner is repository-scoped to randogelist/RH-Spine. A job in
+# randogelist/SPINAL with labels [self-hosted, linux, x64, rh-spine] therefore
+# remains queued even though the same labels run successfully in RH-Spine.
+#
+# Current external backend:
+#   randogelist/RH-Spine
+#   branch ci/persistent-verifier-cache
+#   workflow .github/workflows/spinal-spine-0001-bottom-relay.yml
+#
+# This skipped workflow intentionally shares the former concurrency group so
+# that this commit cancels the stale queued direct job without allocating a
+# GitHub-hosted or self-hosted runner.
 
 on:
   push:
     branches:
       - 'spine/Spine_0001/bottom'
     paths:
-      - 'lean-toolchain'
-      - 'lakefile.toml'
-      - 'Spinal.lean'
-      - 'Spinal/Contracts/**'
-      - 'Spinal/Spines/Spine_0001/Bottom/**'
       - '.github/workflows/spine-0001-bottom-ci.yml'
   workflow_dispatch:
 
@@ -22,60 +30,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  conditional-closure:
-    name: "Netcup compile + exact conditional closure audit"
-    runs-on: [self-hosted, linux, x64, rh-spine]
-    timeout-minutes: 60
-    env:
-      SPINAL_VERIFIER_CHANNEL: spine-0001-bottom
+  direct-runner-unavailable:
+    if: ${{ false }}
+    name: "Use pinned RH-Spine Netcup relay"
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout exact Spine revision without deleting warm build state
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          clean: false
-
-      - name: Resolve pinned Lean toolchain
-        run: |
-          set -euo pipefail
-          if ! command -v elan >/dev/null 2>&1; then
-            curl --fail --location --retry 3 \
-              https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-              -sSf | sh -s -- -y --default-toolchain none
-          fi
-          export PATH="$HOME/.elan/bin:$PATH"
-          elan toolchain install "$(cat lean-toolchain)"
-          lean --version
-
-      - name: Resolve pinned Mathlib dependency and binary cache
-        run: |
-          set -euo pipefail
-          export PATH="$HOME/.elan/bin:$PATH"
-          lake update
-          lake exe cache get
-
-      - name: Compile Bottom conditional Spine
-        run: |
-          set -euo pipefail
-          export PATH="$HOME/.elan/bin:$PATH"
-          mkdir -p ci-results
-          { /usr/bin/time -f 'ELAPSED_SECONDS=%e' \
-              lake build Spinal.Spines.Spine_0001.Bottom.ConditionalClosure; } \
-            2>&1 | tee ci-results/build.log
-
-      - name: Exact target and axiom-surface audit
-        run: |
-          set -euo pipefail
-          export PATH="$HOME/.elan/bin:$PATH"
-          { /usr/bin/time -f 'AUDIT_ELAPSED_SECONDS=%e' \
-              lake env lean Spinal/Spines/Spine_0001/Bottom/Audit.lean; } \
-            2>&1 | tee ci-results/audit.log
-
-      - name: Preserve evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: spinal-spine-0001-bottom-${{ github.sha }}-${{ github.run_attempt }}
-          path: ci-results/
-          if-no-files-found: warn
-          retention-days: 30
+      - run: echo "Execution is intentionally delegated to the RH-Spine Netcup relay."
