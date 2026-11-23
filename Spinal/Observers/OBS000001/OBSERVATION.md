@@ -10,6 +10,48 @@ Yes. The source already provides the explicit datum, periodicity, initial trace,
 
 One substantial theorem is not exposed by name: all-order joint closed-half-space smoothness at the `∞` regularity level. It follows from the same Fourier-mode majorants and is proposed as an A-tierable bridge.
 
+## Exact target now fixed
+
+The primary endpoint is no longer an informal conjunction. It is the witnessed theorem:
+
+```lean
+def T3RegularNonTimeAnalyticUnforcedNSE : Prop :=
+  ∀ ν : PositiveViscosity realAnalysis,
+    Nonempty (T3RegularNonTimeAnalyticNSEWitness ν)
+```
+
+The witness carries:
+
+```text
+initial datum
+velocity
+pressure
+nonanalytic point
+nonanalytic component
+periodicity and descent to T³
+exact initial trace
+joint C∞ velocity and pressure regularity on T³ × [0,∞)
+positive-time incompressibility and unforced NSE momentum equation
+failure of right-time analyticity at t=0
+```
+
+It is pinned to the canonical source data:
+
+```lean
+initial              = shearDatum
+velocity             = shearVelocity ν.val
+pressure             = zeroPressure
+nonanalyticPoint     = 0
+nonanalyticComponent = 0
+```
+
+The source-compatible Lean model of `T³ = ℝ³/ℤ³` is the periodic-cover model on `RSpace = Fin 3 → ℝ`, using `initialPeriodic`, `vectorPeriodic`, and `pressurePeriodic`.
+
+Exact candidate: [`TARGET_THEOREM.lean.txt`](TARGET_THEOREM.lean.txt)  
+Human statement: [`TARGET_THEOREM.md`](TARGET_THEOREM.md)
+
+This fixes node `A5` and the exact target of bridge `E004 : A4 → A5`.
+
 ## Source facts
 
 The source defines
@@ -99,8 +141,10 @@ Thus the heat equation is exactly the unforced periodic Navier–Stokes equation
 
 - Ordered nodes: 9
 - Proposed bridges: 8
+- Primary target: `A5 = T3RegularNonTimeAnalyticUnforcedNSE`
 - Hidden mathematical premises: 0
 - First B-tier derivation obstruction: none
 - New substantial Lean bridge: `E003`, joint `C∞` regularity
+- Target-construction bridge: `E004`, canonical witness packaging
 - Current status: `B_TIER_CLICK_CANDIDATE`
 - A-tier status: none
