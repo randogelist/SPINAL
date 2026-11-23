@@ -4,8 +4,8 @@
   "requests": [
     {
       "id": "EPREQ000001",
-      "name": "CInfinityClosedHalfSpaceShear",
-      "desired_type": "forall positive viscosity nu and component i, ContDiffOn R infinity of the joint shear velocity on t >= 0",
+      "name": "CInfinityVelocityOnT3ClosedHalfSpace",
+      "desired_type": "For every positive viscosity nu and component i, ContDiffOn R infinity of the joint canonical shear velocity on the closed half-space t >= 0.",
       "role": "A4 acquisition",
       "status": "A_TIERABLE",
       "source_strategy": "Differentiate Fourier modes at arbitrary finite mixed order; dominate by k^N exp(-k); invoke smooth-series theorems.",
@@ -14,23 +14,33 @@
     },
     {
       "id": "EPREQ000002",
-      "name": "PositiveTimePeriodicNSEShear",
-      "desired_type": "For every positive viscosity, shearVelocity is periodic, has initial trace shearDatum, is divergence-free, and solves unforced NSE for t > 0 with pressure zero.",
-      "role": "A5 acquisition",
+      "name": "PositiveTimeUnforcedNSEOnT3",
+      "desired_type": "For every positive viscosity, the canonical shear and zero pressure descend to T3, have initial trace shearDatum, remain divergence-free, and solve the unforced NSE for every t > 0.",
+      "role": "A5 witness construction",
       "status": "A_TIERABLE",
-      "source_strategy": "Use shearProfile_hasDerivAt_time, dxV_shear, dxxV_shear, component structure, and zero convection.",
+      "source_strategy": "Use shearProfile_hasDerivAt_time, spatial derivative formulas, component structure, zero convection, zero pressure, periodicity, and the exact initial trace.",
       "new_mathematics": false,
       "source_named": false
     },
     {
       "id": "EPREQ000003",
-      "name": "RegularNonTimeAnalyticPeriodicNSEShear",
-      "desired_type": "Admissible periodic datum plus C-infinity closed-half-space velocity, positive-time unforced periodic NSE, and failure of AnalyticWithinAt at t=0 for every positive viscosity.",
-      "role": "Primary A5 endpoint",
-      "status": "A_TIERABLE",
-      "source_strategy": "Package EPREQ000001, EPREQ000002, shearDatum_admissible, and shearTrace_not_analytic.",
+      "name": "T3RegularNonTimeAnalyticUnforcedNSE",
+      "exact_declaration": "Spinal.FeffermanBObserver.T3RegularNonTimeAnalyticUnforcedNSE",
+      "witness_type": "Spinal.FeffermanBObserver.T3RegularNonTimeAnalyticNSEWitness",
+      "desired_type": "For every positive viscosity nu, Nonempty (T3RegularNonTimeAnalyticNSEWitness nu).",
+      "role": "Primary A5 target",
+      "status": "TARGET_DEFINED_A_TIERABLE",
+      "source_strategy": "Construct the witness with shearDatum, shearVelocity nu.val, zeroPressure, origin, and first component; discharge the structure fields using EPREQ000001, EPREQ000002, source periodicity/admissibility/trace declarations, and shearTrace_not_analytic.",
+      "canonical_witness": {
+        "initial": "CondFeffB.shearDatum",
+        "velocity": "CondFeffB.shearVelocity nu.val",
+        "pressure": "Spinal.FeffermanBObserver.zeroPressure",
+        "nonanalytic_point": "0",
+        "nonanalytic_component": "0"
+      },
       "new_mathematics": false,
-      "source_named": false
+      "source_named": false,
+      "statement_file": "Spinal/Observers/OBS000001/TARGET_THEOREM.lean.txt"
     }
   ]
 }
