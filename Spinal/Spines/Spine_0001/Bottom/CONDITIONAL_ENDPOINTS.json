@@ -1,0 +1,59 @@
+{
+  "schema": "spinal-conditional-edge-endpoints-v1",
+  "spine": "Spine_0001",
+  "layer": "BOTTOM",
+  "chain_target": "Spinal.Spine_0001.Bottom.A5",
+  "integrated_theorem": "Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal",
+  "status": "PREPARED_PENDING_EXTERNAL_CI",
+  "inputs": [
+    {
+      "id": "UE000101@1",
+      "lean_statement": "Spinal.Spine_0001.Bottom.UE000101Statement",
+      "lean_input": "Spinal.Spine_0001.Bottom.UE000101Input",
+      "exact_edge": "A0 -> A1",
+      "edge_id": "E000",
+      "status": "A_TIERABLE_PREPARED",
+      "realization": "PENDING_BRIDGE_ASSEMBLER"
+    },
+    {
+      "id": "UE000102@1",
+      "lean_statement": "Spinal.Spine_0001.Bottom.UE000102Statement",
+      "lean_input": "Spinal.Spine_0001.Bottom.UE000102Input",
+      "exact_edge": "A1 -> A2",
+      "edge_id": "E001",
+      "status": "A_TIERABLE_PREPARED",
+      "realization": "PENDING_BRIDGE_ASSEMBLER"
+    },
+    {
+      "id": "UE000103@1",
+      "lean_statement": "Spinal.Spine_0001.Bottom.UE000103Statement",
+      "lean_input": "Spinal.Spine_0001.Bottom.UE000103Input",
+      "exact_edge": "A2 -> A3",
+      "edge_id": "E002",
+      "status": "A_TIERABLE_PREPARED",
+      "realization": "PENDING_BRIDGE_ASSEMBLER"
+    },
+    {
+      "id": "UE000104@1",
+      "lean_statement": "Spinal.Spine_0001.Bottom.UE000104Statement",
+      "lean_input": "Spinal.Spine_0001.Bottom.UE000104Input",
+      "exact_edge": "A3 -> A4",
+      "edge_id": "E003",
+      "status": "A_TIERABLE_PREPARED",
+      "realization": "PENDING_BRIDGE_ASSEMBLER"
+    },
+    {
+      "id": "UE000105@1",
+      "lean_statement": "Spinal.Spine_0001.Bottom.UE000105Statement",
+      "lean_input": "Spinal.Spine_0001.Bottom.UE000105Input",
+      "exact_edge": "A4 -> A5",
+      "edge_id": "E004",
+      "status": "A_TIERABLE_PREPARED",
+      "realization": "PENDING_BRIDGE_ASSEMBLER"
+    }
+  ],
+  "unknown_structural_gaps": 0,
+  "unconditional_edge_realizations": 0,
+  "clicked_chain": false,
+  "seal_status": "NOT_SEALED"
+}
