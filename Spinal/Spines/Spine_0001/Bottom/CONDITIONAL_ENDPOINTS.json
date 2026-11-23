@@ -75,10 +75,17 @@
     "artifact_sha256": "37fbf2580f07e2e07c421970787b3642f0bb486b95f2dae1248fe7624404d4db"
   },
   "line_delta": {
-    "conditional_input_interfaces": 56,
-    "integrated_chain": 22,
-    "canonical_local_total": 78,
-    "status": "VERIFIED_SOURCE_LINES"
+    "physical_source_lines": {
+      "conditional_input_interfaces": 56,
+      "integrated_chain": 22,
+      "total": 78
+    },
+    "canonical_nonblank_noncomment_lines": {
+      "conditional_input_interfaces": 28,
+      "integrated_chain": 17,
+      "total": 45
+    },
+    "status": "VERIFIED"
   },
   "unknown_structural_gaps": 0,
   "unconditional_edge_realizations": 0,
