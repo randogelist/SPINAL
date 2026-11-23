@@ -1,0 +1,44 @@
+{
+  "schema": "spinal-conditional-closure-evidence-v1",
+  "status": "A_TIER_CONDITIONAL",
+  "source": {
+    "repository": "randogelist/SPINAL",
+    "branch": "spine/Spine_0001/bottom",
+    "commit": "e8e2759d6d0ff6ab784d56384a45a197bd66bb20"
+  },
+  "exact_root": {
+    "theorem": "Spinal.Spine_0001.Bottom.conditional_bottom_closure",
+    "type": "(e000 : E000) -> (e001 : E001) -> (e002 : E002) -> (e003 : E003) -> (e004 : E004) -> A0 -> A5",
+    "axioms": ["propext", "Classical.choice", "Quot.sound"]
+  },
+  "external_verifier": {
+    "repository": "randogelist/RH-Spine",
+    "branch": "ci/persistent-verifier-cache",
+    "commit": "c5ed018ff146b3fa7a6593b5b180b763da3ae3f9",
+    "run_id": 45287259711,
+    "job_id": 138086688058,
+    "runner": "rh-spine-main",
+    "result": "PASS"
+  },
+  "toolchain": {
+    "lean": "4.33.1",
+    "lean_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+    "mathlib_tag": "v4.33.1",
+    "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474"
+  },
+  "timing_seconds": {
+    "dependency_cache": 73,
+    "conditional_build": 303,
+    "audit": 76
+  },
+  "artifact": {
+    "id": 14873765023,
+    "sha256": "417d2a752691b11a7012941d6e9bff395d2431925f8aa8d2c72548d54ec02f54"
+  },
+  "limits": {
+    "implemented_edges": 0,
+    "unconditional_edges": 0,
+    "clicked_chain": false,
+    "spine_sealed": false
+  }
+}
