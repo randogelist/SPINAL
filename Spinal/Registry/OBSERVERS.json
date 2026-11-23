@@ -1,9 +1,129 @@
 {
   "schema": "spinal-observers-v1",
   "active_observer": null,
-  "observers": [],
-  "route_candidates": [],
-  "endpoint_requests": [],
-  "branch_proposals": [],
-  "obstructions": []
+  "observers": [
+    {
+      "id": "OBS000001",
+      "proposed_branch": "observer/global/fefferman-b-regular-nontime-analytic",
+      "status": "BRANCH_REQUEST_READY",
+      "branch_created": false,
+      "base_branch": "main",
+      "base_revision": "4fa81da7f4ea9c1d5956b44ed125904c01c7f53d",
+      "scope": "GLOBAL",
+      "source": {
+        "repository": "randogelist/Methlib",
+        "branch": "main",
+        "revision": "4813604a46179c745b82f51bee51a186e9f4cc2d",
+        "path": "NSE_ABCD_UNCONDITIONAL_IMPLICATION/v0_25_0/Fefferman_B_D_ostruct",
+        "classification": "FEFFERMAN_B_NOT_A",
+        "legacy_verification": {
+          "platform": "native Windows",
+          "lean": "4.33.0",
+          "run": "r-14451-13052-25954",
+          "result": "PASS",
+          "audited_declarations": 32,
+          "root_axioms": ["propext", "Classical.choice", "Quot.sound"]
+        }
+      }
+    }
+  ],
+  "route_candidates": [
+    {
+      "id": "ROUTE000001",
+      "observer_id": "OBS000001",
+      "status": "ENDPOINT_REQUEST_READY",
+      "candidate_spine": "Spine_0001",
+      "desired_example_endpoint": "B005",
+      "final_target": "T000",
+      "final_target_declaration": "CondFeffB.COND_FEFF_B_OBSTRUCT",
+      "expected_parallel_bridge_count": 8,
+      "nodes": [
+        {"id":"B000","layer":"BOTTOM","summary":"Pinned ConcreteReal/Fefferman baseline and explicit Fourier definitions are available"},
+        {"id":"B001","layer":"BOTTOM","summary":"Explicit profile, periodic velocity, initial trace, and admissible datum"},
+        {"id":"B002","layer":"BOTTOM","summary":"Regular periodic heat-shear bundle: continuity, spatial C2 slices, positive-time heat equation, slope bound"},
+        {"id":"B003","layer":"BOTTOM","summary":"B002 plus the Fourier moment no-factorial-bound obstruction"},
+        {"id":"B004","layer":"BOTTOM","summary":"B003 plus equality of right time jets with Fourier moments"},
+        {"id":"B005","layer":"BOTTOM_FRONTIER","summary":"Explicit regular periodic shear with non-analytic initial time trace"},
+        {"id":"T002","layer":"TOP_FRONTIER","summary":"For every positive viscosity, no v0.25.0 analytic periodic package witness exists for shearDatum"},
+        {"id":"T001","layer":"TOP","summary":"Negation of PeriodicZeroForceGlobalRegularity"},
+        {"id":"T000","layer":"TARGET","summary":"Negation of Fefferman.B realAnalysis"}
+      ],
+      "edges": [
+        {"id":"E000","source":"B000","destination":"B001","source_modules":["PeriodicShearProfile"],"status":"PROVISIONAL_SOURCE_LOCATED"},
+        {"id":"E001","source":"B001","destination":"B002","source_modules":["PeriodicShearHeat"],"status":"PROVISIONAL_SOURCE_LOCATED"},
+        {"id":"E002","source":"B002","destination":"B003","source_modules":["PeriodicShearGrowth"],"status":"PROVISIONAL_SOURCE_LOCATED"},
+        {"id":"E003","source":"B003","destination":"B004","source_modules":["PeriodicShearTrace"],"status":"PROVISIONAL_SOURCE_LOCATED"},
+        {"id":"E004","source":"B004","destination":"B005","source_modules":["PeriodicShearAnalytic","COND_FEFF_B_OBSTRUCT"],"status":"PROVISIONAL_SOURCE_LOCATED"},
+        {"id":"E005","source":"B005","destination":"T002","source_modules":["PeriodicShearLocalBalance","PeriodicShearEnergyTime","PeriodicShearComparison","COND_FEFF_B_OBSTRUCT"],"status":"PROVISIONAL_SOURCE_LOCATED"},
+        {"id":"E006","source":"T002","destination":"T001","source_modules":["COND_FEFF_B_OBSTRUCT"],"status":"PROVISIONAL_SOURCE_LOCATED"},
+        {"id":"E007","source":"T001","destination":"T000","source_modules":["ConcreteABCDUnifiedClosure","COND_FEFF_B_OBSTRUCT"],"status":"PROVISIONAL_SOURCE_LOCATED"}
+      ],
+      "tool_candidates": {
+        "identities": [
+          "PeriodicShear.moment_no_factorial_bound",
+          "CondFeffB.abs_shearTraceJet_eq_moment",
+          "CondFeffB.analyticRight_normalized_bound",
+          "CondFeffB.candidate_origin_eq_shear",
+          "Fefferman.ConcreteReal.PERIODIC_ZERO_FORCE_GLOBAL_REGULARITY_IFF_B"
+        ],
+        "endpoints": [
+          "CondFeffB.shearDatum_admissible",
+          "CondFeffB.shearTrace_not_analytic",
+          "CondFeffB.shearDatum_no_periodic_witness",
+          "CondFeffB.periodic_endpoint_obstruct",
+          "CondFeffB.COND_FEFF_B_OBSTRUCT"
+        ],
+        "bridges": []
+      },
+      "estimated_deltas": {
+        "bottom": null,
+        "junction": null,
+        "top": null,
+        "total": null,
+        "status": "MEASUREMENT_PENDING"
+      },
+      "first_obstruction": "OBS000001-O1",
+      "promotion_status": "NOT_PROMOTED"
+    }
+  ],
+  "endpoint_requests": [
+    {
+      "id": "EPREQ000001",
+      "observer_id": "OBS000001",
+      "name": "RegularHeatShear",
+      "status": "ENDPOINT_REQUEST_READY",
+      "purpose": "Package the named periodicity, admissibility, continuity, C2 spatial slice, positive-time heat equation, and slope-bound declarations into one exact Lean proposition"
+    },
+    {
+      "id": "EPREQ000002",
+      "observer_id": "OBS000001",
+      "name": "RegularNonTimeAnalyticPeriodicShear",
+      "status": "ENDPOINT_REQUEST_READY",
+      "purpose": "Combine RegularHeatShear with the exact non-analytic initial time-germ theorem"
+    }
+  ],
+  "branch_proposals": [
+    {
+      "id": "BRREQ000001",
+      "observer_id": "OBS000001",
+      "branch": "observer/global/fefferman-b-regular-nontime-analytic",
+      "base_branch": "main",
+      "base_revision": "4fa81da7f4ea9c1d5956b44ed125904c01c7f53d",
+      "family": "OBSERVER",
+      "status": "AWAITING_BRANCH_AUTHENTICATION",
+      "exact_target": "Define the endpoint packets, validate the eight-edge B-tier route, estimate Lean deltas, and emit separately authenticated Spine/Bridge/CI branch requests",
+      "merge_destination": "main observer registry and presentation only",
+      "scope_change_requires_reauthentication": true
+    }
+  ],
+  "obstructions": [
+    {
+      "id": "OBS000001-O1",
+      "observer_id": "OBS000001",
+      "status": "FIRST_OBSTRUCTION",
+      "blocked_edge": "ENDPOINT_DEFINITION_BEFORE_E000",
+      "cause": "Methlib has named component theorems and the final Fefferman-B obstruction, but no single audited declaration packages exactly the requested regular-but-non-time-analytic shear example.",
+      "unresolved_requirement": "Choose and define the exact regularity strength. The immediately source-supported endpoint uses periodicity, admissibility, closed-half-space continuity, C2 spatial slices, positive-time heat evolution, and non-analyticity at t=0. A stronger all-order C-infinity package requires separate source extraction."
+    }
+  ]
 }
