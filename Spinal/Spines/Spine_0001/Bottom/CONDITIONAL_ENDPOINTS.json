@@ -4,7 +4,7 @@
   "layer": "BOTTOM",
   "chain_target": "Spinal.Spine_0001.Bottom.A5",
   "integrated_theorem": "Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal",
-  "status": "PREPARED_PENDING_EXTERNAL_CI",
+  "status": "CLICKED_CHAIN_EXTERNALLY_VERIFIED",
   "inputs": [
     {
       "id": "UE000101@1",
@@ -12,7 +12,8 @@
       "lean_input": "Spinal.Spine_0001.Bottom.UE000101Input",
       "exact_edge": "A0 -> A1",
       "edge_id": "E000",
-      "status": "A_TIERABLE_PREPARED",
+      "status": "A_TIERABLE",
+      "interface_compilation": "PASS",
       "realization": "PENDING_BRIDGE_ASSEMBLER"
     },
     {
@@ -21,7 +22,8 @@
       "lean_input": "Spinal.Spine_0001.Bottom.UE000102Input",
       "exact_edge": "A1 -> A2",
       "edge_id": "E001",
-      "status": "A_TIERABLE_PREPARED",
+      "status": "A_TIERABLE",
+      "interface_compilation": "PASS",
       "realization": "PENDING_BRIDGE_ASSEMBLER"
     },
     {
@@ -30,7 +32,8 @@
       "lean_input": "Spinal.Spine_0001.Bottom.UE000103Input",
       "exact_edge": "A2 -> A3",
       "edge_id": "E002",
-      "status": "A_TIERABLE_PREPARED",
+      "status": "A_TIERABLE",
+      "interface_compilation": "PASS",
       "realization": "PENDING_BRIDGE_ASSEMBLER"
     },
     {
@@ -39,7 +42,8 @@
       "lean_input": "Spinal.Spine_0001.Bottom.UE000104Input",
       "exact_edge": "A3 -> A4",
       "edge_id": "E003",
-      "status": "A_TIERABLE_PREPARED",
+      "status": "A_TIERABLE",
+      "interface_compilation": "PASS",
       "realization": "PENDING_BRIDGE_ASSEMBLER"
     },
     {
@@ -48,12 +52,36 @@
       "lean_input": "Spinal.Spine_0001.Bottom.UE000105Input",
       "exact_edge": "A4 -> A5",
       "edge_id": "E004",
-      "status": "A_TIERABLE_PREPARED",
+      "status": "A_TIERABLE",
+      "interface_compilation": "PASS",
       "realization": "PENDING_BRIDGE_ASSEMBLER"
     }
   ],
+  "external_evidence": {
+    "source_commit": "db65a318ab3fb02831a9cf36c26da990511851e2",
+    "executor_repository": "randogelist/RH-Spine",
+    "executor_branch": "ci/persistent-verifier-cache",
+    "executor_commit": "6c96eb87b86e4fb68ffdc5ff42cc596c994d4c62",
+    "run_id": 45289608209,
+    "job_id": 138094697695,
+    "result": "PASS",
+    "axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "timing_seconds": {
+      "dependency": 88,
+      "build": 309,
+      "audit": 58
+    },
+    "artifact_id": 14874650231,
+    "artifact_sha256": "37fbf2580f07e2e07c421970787b3642f0bb486b95f2dae1248fe7624404d4db"
+  },
+  "line_delta": {
+    "conditional_input_interfaces": 56,
+    "integrated_chain": 22,
+    "canonical_local_total": 78,
+    "status": "VERIFIED_SOURCE_LINES"
+  },
   "unknown_structural_gaps": 0,
   "unconditional_edge_realizations": 0,
-  "clicked_chain": false,
+  "clicked_chain": true,
   "seal_status": "NOT_SEALED"
 }
