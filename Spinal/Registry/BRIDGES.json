@@ -1,4 +1,76 @@
 {
-  "schema": "spinal-bridges-v1",
+  "schema": "spinal-bridges-v2",
+  "binary_protocol": "SPINAL_BRIDGE_BINARY_V1",
+  "role": "Canonical searchable endpoint-to-endpoint index of CI-certified unconditional Lean bridges",
+  "callable_gate": {
+    "required_status": "FROZEN_UNCONDITIONAL",
+    "required_callable": true,
+    "required_trigger_status": "CI_CERTIFIED",
+    "required_package_verification": "PASS",
+    "required_archive_branch_suffix": "_UNCONDITIONAL",
+    "require_github_artifact_digest": true,
+    "require_immutable_oci_digest": true,
+    "require_source_commit_pin": true,
+    "require_endpoint_statement_hashes": true,
+    "require_exact_type_audit": true,
+    "require_transitive_axiom_audit": true
+  },
+  "parallel_loader": {
+    "max_workers": 8,
+    "internal_workers_per_bridge": 1,
+    "resolve_by": "call_id",
+    "install_by": "content_addressed_package_digest",
+    "deterministic_integration_order": "SORT_BY_CALL_ID",
+    "source_rebuild_fallback": false,
+    "integrated_target_ci_required": true
+  },
+  "entry_schema": {
+    "schema": "SPINAL_BRIDGE_INDEX_ENTRY_V1",
+    "identity": [
+      "bridge_id",
+      "version",
+      "call_id",
+      "archive_branch"
+    ],
+    "endpoint_trace": [
+      "source_node_id",
+      "source_declaration",
+      "source_statement_sha256",
+      "destination_node_id",
+      "destination_declaration",
+      "destination_statement_sha256",
+      "bridge_theorem",
+      "exact_type"
+    ],
+    "source_pins": [
+      "source_repository",
+      "source_branch",
+      "source_commit",
+      "source_tree_sha256"
+    ],
+    "binary_pins": [
+      "binary_protocol",
+      "archive_sha256",
+      "oci_reference",
+      "package_verification"
+    ],
+    "ci_pins": [
+      "trigger_id",
+      "ci_trigger_status",
+      "ci.executor_repository",
+      "ci.executor_commit",
+      "ci.run_id",
+      "ci.job",
+      "ci.artifact_id",
+      "ci.artifact_digest"
+    ],
+    "evidence": [
+      "transitive_axioms",
+      "canonical_lean_delta",
+      "status",
+      "callable",
+      "green_signal"
+    ]
+  },
   "bridges": []
 }
