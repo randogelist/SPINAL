@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Package and verify one frozen endpoint-to-endpoint Lean bridge.
 
-This script never invokes Lean or Lake. Authorized final CI must compile and
-produce the exact-type/axiom audit before calling `pack`.
+This script never invokes Lean or Lake. Authorized final GitHub Actions CI must
+compile the bridge and emit the exact-type/transitive-axiom audit before calling
+`pack`. The output is deterministic, content-addressed, and self-verifying.
 """
 from __future__ import annotations
 
@@ -24,7 +25,9 @@ INDEX_SCHEMA = "SPINAL_BRIDGE_INDEX_ENTRY_V1"
 ALLOWED_AXIOMS = {"Classical.choice", "Quot.sound", "propext"}
 BRIDGE_ID = re.compile(r"BR[0-9]{6}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
+SHA256 = re.compile(r"[0-9a-f]{64}")
 MODULE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
+PLACEHOLDER = re.compile(r"<[^>\n]+>")
 
 
 def reject(reason: str) -> None:
@@ -33,6 +36,10 @@ def reject(reason: str) -> None:
 
 def canonical_json(value: Any) -> str:
     return json.dumps(value, indent=2, sort_keys=True) + "\n"
+
+
+def bytes_digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
 
 
 def digest(path: Path) -> str:
@@ -98,29 +105,73 @@ def read_contract(path: Path, placeholders: bool = False) -> dict[str, Any]:
         module_path(name)
     if set(data["trust"]["allowed_axioms"]) != ALLOWED_AXIOMS:
         reject("axiom policy mismatch")
+
     if not placeholders:
         serialized = canonical_json(data)
-        if "<" in serialized or ">" in serialized:
+        if PLACEHOLDER.search(serialized):
             reject("unresolved placeholder")
-        if not COMMIT.fullmatch(data["pins"].get("source_commit", "")):
+        pins = data["pins"]
+        if not COMMIT.fullmatch(pins.get("source_commit", "")):
             reject("invalid source commit")
+        for field in (
+            source.get("statement_sha256", ""),
+            destination.get("statement_sha256", ""),
+            pins.get("source_tree_sha256", ""),
+            pins.get("lean_binary_sha256", ""),
+            pins.get("lake_manifest_sha256", ""),
+        ):
+            if not SHA256.fullmatch(field):
+                reject("invalid SHA-256 pin")
     return data
+
+
+def source_tree(project: Path, contract: dict[str, Any]) -> tuple[str, dict[str, str]]:
+    paths = sorted(
+        {
+            contract["source"]["interface_source"],
+            contract["destination"]["interface_source"],
+            contract["bridge"]["source_file"],
+            contract["bridge"]["audit_file"],
+            *contract.get("support_source_files", []),
+        }
+    )
+    records: dict[str, str] = {}
+    for relative in paths:
+        path = project / safe_path(relative)
+        if path.is_symlink() or not path.is_file():
+            reject("source-tree member missing or symlinked: " + relative)
+        records[relative] = digest(path)
+    return bytes_digest(canonical_json(records).encode("utf-8")), records
 
 
 def parse_audit(path: Path, contract: dict[str, Any]) -> list[str]:
     text = path.read_text(encoding="utf-8", errors="replace")
+    theorem = contract["bridge"]["theorem"]
     if "sorryAx" in text or "error:" in text:
         reject("audit contains sorryAx or Lean errors")
-    if contract["bridge"]["theorem"] not in text:
+    if theorem not in text:
         reject("theorem absent from audit")
     if normalized(contract["bridge"]["exact_type"]) not in normalized(text):
         reject("exact type absent from audit")
-    reports = re.findall(r"depends on axioms:\s*\[([^\]]*)\]", text)
+
+    escaped = re.escape(theorem)
+    no_axiom = re.search(
+        rf"['`\"]?{escaped}['`\"]?\s+does not depend on any axioms",
+        text,
+    )
+    if no_axiom:
+        return []
+    reports = re.findall(
+        rf"['`\"]?{escaped}['`\"]?\s+depends on axioms:\s*\[([^\]]*)\]",
+        text,
+    )
+    if not reports:
+        reject("missing theorem-specific transitive axiom report")
     for report in reports:
         axioms = {x.strip().strip("'`\"") for x in report.split(",") if x.strip()}
-        if axioms == ALLOWED_AXIOMS:
+        if axioms <= ALLOWED_AXIOMS:
             return sorted(axioms)
-    reject("no matching transitive axiom report")
+    reject("bridge theorem uses an unexpected axiom")
 
 
 def copy_regular(source: Path, destination: Path) -> None:
@@ -176,6 +227,20 @@ def pack(args: argparse.Namespace) -> None:
     output = args.output.resolve()
     contract = read_contract(contract_path)
     axioms = parse_audit(args.audit_log.resolve(), contract)
+    source_revision = os.getenv("SPINAL_SOURCE_REVISION")
+    if source_revision and source_revision != contract["pins"]["source_commit"]:
+        reject("CI source revision differs from the contract")
+    if digest(args.lake_manifest.resolve()) != contract["pins"]["lake_manifest_sha256"]:
+        reject("lake manifest digest mismatch")
+    source_tree_hash, source_records = source_tree(project, contract)
+    if source_tree_hash != contract["pins"]["source_tree_sha256"]:
+        reject("source-tree digest mismatch")
+    source_file = project / contract["source"]["interface_source"]
+    destination_file = project / contract["destination"]["interface_source"]
+    if digest(source_file) != contract["source"]["statement_sha256"]:
+        reject("source endpoint digest mismatch")
+    if digest(destination_file) != contract["destination"]["statement_sha256"]:
+        reject("destination endpoint digest mismatch")
     if output.exists() and any(output.iterdir()):
         reject("nonempty output directory")
     output.mkdir(parents=True, exist_ok=True)
@@ -186,10 +251,16 @@ def pack(args: argparse.Namespace) -> None:
         source = contract["source"]
         destination = contract["destination"]
         bridge = contract["bridge"]
-        copy_regular(project / source["interface_source"], payload / "PART1_SOURCE_ENDPOINT/SourceEndpoint.lean")
+        copy_regular(source_file, payload / "PART1_SOURCE_ENDPOINT/SourceEndpoint.lean")
+        (payload / "PART1_SOURCE_ENDPOINT/source-endpoint.json").write_text(
+            canonical_json(source), encoding="utf-8"
+        )
         copy_regular(project / bridge["source_file"], payload / "PART2_EXACT_BRIDGE/Bridge.lean")
         copy_regular(project / bridge["audit_file"], payload / "PART2_EXACT_BRIDGE/ExactAudit.lean")
-        copy_regular(project / destination["interface_source"], payload / "PART3_DESTINATION_ENDPOINT/DestinationEndpoint.lean")
+        copy_regular(destination_file, payload / "PART3_DESTINATION_ENDPOINT/DestinationEndpoint.lean")
+        (payload / "PART3_DESTINATION_ENDPOINT/destination-endpoint.json").write_text(
+            canonical_json(destination), encoding="utf-8"
+        )
         for relative in contract.get("support_source_files", []):
             copy_regular(project / relative, payload / "SUPPORT" / safe_path(relative))
         compiled = collect_compiled(project, payload, contract["compiled_modules"])
@@ -207,12 +278,19 @@ def pack(args: argparse.Namespace) -> None:
             "source": source,
             "bridge": bridge,
             "destination": destination,
+            "source_tree_sha256": source_tree_hash,
+            "source_files": source_records,
             "compiled_modules": contract["compiled_modules"],
             "compiled_objects": compiled,
             "transitive_axioms": axioms,
             "pins": contract["pins"],
         }
         (payload / "trace.json").write_text(canonical_json(trace), encoding="utf-8")
+        checksummed = file_map(payload)
+        (payload / "SHA256SUMS").write_text(
+            "".join(f"{record['sha256']}  {relative}\n" for relative, record in checksummed.items()),
+            encoding="utf-8",
+        )
         files = file_map(payload)
         base = f"{contract['bridge_id']}-v{contract['version']}"
         archive = output / f"{base}.tar.gz"
@@ -228,6 +306,8 @@ def pack(args: argparse.Namespace) -> None:
             "destination": destination,
             "bridge_theorem": bridge["theorem"],
             "exact_type": bridge["exact_type"],
+            "source_tree_sha256": source_tree_hash,
+            "source_files": source_records,
             "compiled_modules": contract["compiled_modules"],
             "pins": contract["pins"],
             "transitive_axioms": axioms,
@@ -236,8 +316,9 @@ def pack(args: argparse.Namespace) -> None:
             "archive_sha256": archive_hash,
             "files": files,
             "github": {
-                "repository": os.environ.get("GITHUB_REPOSITORY"),
-                "sha": os.environ.get("GITHUB_SHA"),
+                "executor_repository": os.environ.get("GITHUB_REPOSITORY"),
+                "executor_sha": os.environ.get("GITHUB_SHA"),
+                "source_revision": contract["pins"]["source_commit"],
                 "run_id": os.environ.get("GITHUB_RUN_ID"),
                 "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
                 "workflow": os.environ.get("GITHUB_WORKFLOW"),
@@ -254,11 +335,16 @@ def pack(args: argparse.Namespace) -> None:
             "version": contract["version"],
             "source_node_id": source["node_id"],
             "source_declaration": source["declaration"],
+            "source_statement_sha256": source["statement_sha256"],
             "destination_node_id": destination["node_id"],
             "destination_declaration": destination["declaration"],
+            "destination_statement_sha256": destination["statement_sha256"],
             "bridge_theorem": bridge["theorem"],
             "exact_type": bridge["exact_type"],
+            "source_repository": contract["pins"]["source_repository"],
+            "source_branch": contract["pins"]["source_branch"],
             "source_commit": contract["pins"]["source_commit"],
+            "source_tree_sha256": source_tree_hash,
             "archive_sha256": archive_hash,
             "manifest": manifest_path.name,
             "binary_protocol": PACKAGE_SCHEMA,
@@ -298,8 +384,15 @@ def verify(output: Path) -> None:
                 if root not in target.parents:
                     reject("archive member escapes root")
             tar.extractall(root, filter="data")
-        if file_map(root) != manifest["files"]:
+        actual = file_map(root)
+        if actual != manifest["files"]:
             reject("archive contents differ from manifest")
+        sums = (root / "SHA256SUMS").read_text(encoding="utf-8")
+        for relative, record in actual.items():
+            if relative == "SHA256SUMS":
+                continue
+            if f"{record['sha256']}  {relative}\n" not in sums:
+                reject("SHA256SUMS lacks member: " + relative)
         for name in manifest["compiled_modules"]:
             relative = module_path(name).as_posix()
             for suffix in (".olean", ".ilean"):
