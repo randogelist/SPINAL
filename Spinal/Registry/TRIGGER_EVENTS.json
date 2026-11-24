@@ -1,8 +1,8 @@
 {
-  "schema": "spinal-trigger-events-v2",
+  "schema": "spinal-trigger-events-v3",
   "protocol": {
     "working_lane": {
-      "backend": "NETCUP_DIRECT_OR_RELAY",
+      "backend": "NETCUP_DIRECT_PERSISTENT",
       "allowed_during": [
         "CONSTRUCTING",
         "WORKING",
@@ -16,6 +16,7 @@
       ],
       "may_not_emit": [
         "GREEN_SIGN",
+        "NETCUP_FINAL_PASS",
         "CLOSED_UNCONDITIONAL",
         "CLICKED_CHAIN",
         "ENDPOINT_REALIZED",
@@ -23,20 +24,48 @@
         "CALLABLE_BINARY"
       ]
     },
-    "final_ci_lane": {
-      "explicit_call": "CI call <trigger-id>",
-      "backend": "GITHUB_ACTIONS_CI",
+    "netcup_finalization_lane": {
+      "backend": "NETCUP_DIRECT_FINALIZER",
+      "input": "EXACT_PUSHED_SPINAL_COMMIT",
       "required_checks": [
-        "EXACT_SOURCE_REVISION_PIN",
-        "EXACT_TARGET_PIN",
-        "EXTERNAL_COMPILATION",
+        "CLEAN_EXACT_SOURCE_CHECKOUT",
+        "EXACT_GIT_COMMIT_AND_TREE",
+        "PINNED_LEAN_TOOLCHAIN",
+        "PINNED_MATHLIB_REVISION",
+        "EXACT_TARGET_BUILD",
         "EXACT_TYPE_AUDIT",
         "TRANSITIVE_AXIOM_AUDIT",
-        "TOOLCHAIN_AND_DEPENDENCY_PINS",
-        "RUN_JOB_ARTIFACT_RECEIPT"
+        "SOURCE_FILE_HASH_MANIFEST",
+        "COMPILED_OLEAN_BUNDLE",
+        "BUNDLE_FILE_HASH_MANIFEST",
+        "AUTHENTICATED_IMMUTABLE_RECEIPT"
+      ],
+      "success_status": "NETCUP_FINAL_PASS_READY",
+      "objects": [
+        "receipt.json",
+        "receipt.hmac",
+        "bundle.tar.gz"
+      ]
+    },
+    "github_publication_lane": {
+      "explicit_call": "CI call <trigger-id>",
+      "automatic_call": "repository_dispatch: spinal-netcup-pass",
+      "backend": "GITHUB_ACTIONS_PUBLICATION_ONLY",
+      "required_checks": [
+        "AUTHENTICATE_NETCUP_RECEIPT",
+        "MATCH_EXACT_SOURCE_COMMIT_AND_TREE",
+        "VERIFY_SOURCE_FILE_HASHES",
+        "VERIFY_EXACT_TYPE_AND_AXIOM_RECEIPT",
+        "VERIFY_BINARY_BUNDLE_HASHES",
+        "PUBLISH_UNCHANGED_GITHUB_ARTIFACT",
+        "ATTACH_SOURCE_COMMIT_STATUS"
+      ],
+      "forbidden_commands": [
+        "lean",
+        "lake"
       ],
       "success_status": "CI_CERTIFIED",
-      "failure_status": "CI_FAILED"
+      "failure_status": "CI_PUBLICATION_FAILED"
     },
     "bridge_closure_extension": {
       "applies_to": "BRIDGE_CLOSURE",
@@ -60,7 +89,7 @@
       "registry": "Spinal/Registry/BRIDGES.json"
     },
     "green_sign": "🟢",
-    "green_sign_rule": "Only CI_CERTIFIED trigger events may emit the green sign. A bridge closure additionally requires a verified SPINAL_BRIDGE_BINARY_V1 package before it is callable."
+    "green_sign_rule": "Only an authenticated NETCUP_FINAL_PASS whose exact binary is published by a successful CI_CERTIFIED GitHub publication event may emit the green sign."
   },
   "trigger_kinds": [
     "BRIDGE_CLOSURE",
@@ -72,9 +101,10 @@
     "OPEN",
     "WORKING",
     "TRIGGER_READY",
-    "CI_REQUESTED",
-    "CI_RUNNING",
-    "CI_FAILED",
+    "NETCUP_FINAL_PASS_READY",
+    "CI_PUBLICATION_REQUESTED",
+    "CI_PUBLICATION_RUNNING",
+    "CI_PUBLICATION_FAILED",
     "CI_CERTIFIED",
     "FROZEN_UNCONDITIONAL"
   ],
@@ -108,7 +138,31 @@
         "🟢",
         "⟐"
       ],
-      "presentation": "🟢 ⟐"
+      "presentation": "🟢 ⟐",
+      "historical": true
+    },
+    {
+      "id": "TRG000002",
+      "kind": "CLICKED_CHAIN",
+      "spine": "Spine_0001",
+      "layer": "BOTTOM",
+      "branch": "spine/Spine_0001/bottom",
+      "candidate_basis_revision": "46b0d13ebf0b62d7e21fecaef062d7a11940374b",
+      "source_revision": null,
+      "target_theorem": "Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal",
+      "expected_type": "UE000101Input -> UE000102Input -> UE000103Input -> UE000104Input -> UE000105Input -> A0 -> A5",
+      "expected_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "purpose": "REVALIDATE_EXACT_CHAIN_AFTER_MATHLIB_CUTOUT",
+      "status": "WORKING",
+      "netcup_final_pass": null,
+      "github_publication": null,
+      "signals": [],
+      "presentation": null,
+      "first_obstruction": "DIRECT_NETCUP_FINALIZER_AND_IMMUTABLE_ARTIFACT_ENDPOINT_NOT_CONNECTED"
     }
   ]
 }

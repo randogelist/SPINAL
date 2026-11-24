@@ -9,31 +9,35 @@
 | `parse` | Collect ordered input without repository or proof execution. |
 | `Emit` | Remove only the latest uncompiled collected request. |
 | `compile` | Process the collected buffer inside the authenticated scope; local Lean/Lake execution remains forbidden. |
-| `compile branch` | Reconstruct an accessible branch's nodes, edges, evidence, obstructions, deltas, and CI receipts without Git mutation or local Lean. |
+| `compile branch` | Reconstruct an accessible branch's nodes, edges, evidence, obstructions, deltas, and receipts without Git mutation or local Lean. |
 | `Commit` | Synchronize branch control files and indices, then commit and push the authenticated branch. |
 | `CHANGE <G>` | Explicitly replace the project goal. No other command changes it. |
-| `go on` | Continue current work neutrally. Netcup verification may be used while continuing, but this does not finalize a milestone. |
-| `CI call <trigger-id>` | Run the final GitHub Actions certification for an exact trigger-ready bridge, clicked chain, endpoint realization, or seal candidate. |
+| `go on` | Continue current work neutrally. Direct Netcup work may continue, but this does not finalize a milestone. |
+| `CI call <trigger-id>` | Publish one authenticated exact-source Netcup final pass. GitHub verifies the receipt and binary hashes, then publishes the unchanged compiled bundle as an artifact; it does not run Lean. |
 | `Sync Workflow` | Adopt current `main` workflow conventions while preserving branch mathematics and evidence. |
 | `Reason Sync-Main` | Produce a non-mutating plan for integrating the branch into `main`. |
 | `Sync Main` | Integrate selected branch material into `main`, followed by required external re-audits. |
 | `strengthen <rule>` | Create a strictly stronger rule while preserving prior guarantees and provenance. |
 | `BRANCH-AUTHENTICATED` | Single-use authorization for one exact proposed branch, base revision, family, scope, endpoints, target, and merge destination. |
 
-## Verification lanes
+## Verification architecture
 
-### Netcup work lane
+### 1. Direct Netcup work lane
 
-Netcup may be invoked while constructing, debugging, amending, or continuing with `go on`.
+The persistent Netcup instance is the Lean work machine. Candidate source is sent
+directly to its warm workspace rather than starting a GitHub Actions run for
+every iteration.
 
-It may compile candidates, return diagnostics, retain warm state, and report:
+It may:
 
 ```text
-NETCUP_WORK_PASS
-TRIGGER_READY
+compile changed modules
+return diagnostics
+retain warm Lake and Mathlib state
+produce NETCUP_WORK_PASS
 ```
 
-These are working states only. A Netcup pass does not by itself authorize:
+A `NETCUP_WORK_PASS` is provisional. It cannot by itself authorize:
 
 ```text
 CLOSED_UNCONDITIONAL
@@ -42,25 +46,55 @@ ENDPOINT_REALIZED
 SPINE_SEALED
 ```
 
-### Final trigger CI lane
+### 2. Netcup exact-source finalization
 
-Once a candidate trigger is complete, it is marked `TRIGGER_READY`. It is not yet called closed, clicked, realized, or sealed.
+When a candidate is mathematically complete, Netcup finalizes one exact pushed
+SPINAL commit in a clean checkout. It must run the target build, exact theorem
+type audit, and transitive axiom audit, then emit:
 
-The explicit call is:
+```text
+receipt.json
+receipt.hmac
+bundle.tar.gz
+```
+
+The receipt pins the exact Git commit and tree, Lean toolchain, Mathlib
+revision, source-file hashes, theorem and exact type, axiom surface, binary
+member hashes, and final bundle hash.
+
+Only this immutable result is a:
+
+```text
+NETCUP_FINAL_PASS
+```
+
+### 3. GitHub publication lane
+
+The final GitHub workflow does not execute Lean or Lake. It:
+
+1. checks out the exact source commit named by the Netcup pass;
+2. authenticates the receipt;
+3. verifies source, theorem, axiom, and binary hashes;
+4. uploads the unchanged Netcup binary bundle as a GitHub Actions artifact;
+5. attaches `spinal/netcup-pass-package` to the source commit and points it to
+   the published artifact.
+
+The explicit call remains:
 
 ```text
 CI call <trigger-id>
 ```
 
-The final GitHub Actions run must pin the exact source revision and target, externally compile the canonical theorem, audit the exact type and transitive axioms, and record the run, job, artifact, and digest.
+but its meaning is now receipt verification and artifact publication, not a
+second compilation.
 
-Only a successful `CI_CERTIFIED` event receives the green sign:
+Only a successful publication event receives the green sign:
 
 ```text
 🟢
 ```
 
-Event-specific presentations are:
+Event-specific presentations remain:
 
 ```text
 🟢 ⟐              clicked chain
@@ -69,14 +103,13 @@ Event-specific presentations are:
 🟢 !=!            sealed Spine
 ```
 
-No green sign is permitted for queued, running, failed, cancelled, skipped, source-mismatched, or merely direct-Netcup runs.
+No green sign is permitted for a work pass, an unsigned receipt, a
+source-mismatched pass, a binary-digest mismatch, a missing artifact, or a
+failed/cancelled publication job.
 
-Reserved verifier modes:
-
-```text
-[fast]     changed-module diagnostics only; no Last-Good or evidence promotion
-promotion  changed modules + branch root + exact-type + transitive-axiom audit
-```
+The protocol is documented in
+[`Spinal/Spines/Spine_0001/Bottom/NETCUP_DIRECT_WORK.md`](Spinal/Spines/Spine_0001/Bottom/NETCUP_DIRECT_WORK.md).
+The exact-source finalizer is `ops/netcup-finalize-pass.py`.
 
 ## Branch structure
 
@@ -85,7 +118,7 @@ main
 │
 ├── observer/global/fefferman-b-regular-nontime-analytic
 │
-├── spine/Spine_0001/bottom              ← current clicked branch
+├── spine/Spine_0001/bottom              ← current branch
 ├── spine/Spine_0001/top                 ← not created
 │
 ├── bridge_assembler/Spine_0001/bottom/A0-to-A1
@@ -98,7 +131,8 @@ main
 └── archive/bridge_assembler/Spine_0001/...
 ```
 
-The Bridge Assembler names are planned only. None was created or authorized by clicking this Spine.
+The Bridge Assembler names are planned only. None was created or authorized by
+clicking this Spine.
 
 ## Current Spine state
 
@@ -108,13 +142,17 @@ The Bridge Assembler names are planned only. None was created or authorized by c
 Spinal.Spine_0001.Bottom.T3RegularNonTimeAnalyticUnforcedNSE : Prop
 ```
 
-For every positive viscosity, the target asks for a witnessed unforced periodic Navier–Stokes solution on the periodic cover of
+For every positive viscosity, the target asks for a witnessed unforced periodic
+Navier–Stokes solution on the periodic cover of
 
 ```text
 T³ = ℝ³ / ℤ³
 ```
 
-carrying the initial datum, velocity, pressure, nonanalytic point and component, periodicity, admissibility, exact initial trace, closed-half-space `C∞` regularity, the positive-time NSE equations, and failure of right-time analyticity at `t = 0`.
+carrying the initial datum, velocity, pressure, nonanalytic point and
+component, periodicity, admissibility, exact initial trace, closed-half-space
+`C∞` regularity, the positive-time NSE equations, and failure of right-time
+analyticity at `t = 0`.
 
 ### Nodes and exact edges
 
@@ -144,9 +182,10 @@ Every unresolved edge has one explicit indexed input:
 | `UE000104@1` | `A3 → A4` | Pending Bridge Assembler |
 | `UE000105@1` | `A4 → A5` | Pending Bridge Assembler |
 
-The inputs are ordinary explicit structures, not typeclass premises. Nothing can be supplied invisibly.
+The inputs are ordinary explicit structures, not typeclass premises. Nothing
+can be supplied invisibly.
 
-### Clicked conditional root
+### Conditional root
 
 ```lean
 Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal
@@ -158,29 +197,58 @@ Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal
   A0 → A5
 ```
 
-| Field | State |
+| Field | Current state |
 |---|---|
 | Nodes formalized | `6 / 6` |
 | Exact adjacent signatures | `5 / 5` |
 | Named A-Tierable inputs | `5 / 5` |
 | Unknown structural gaps | `0` |
-| Conditional composition | `A_TIER_CONDITIONAL` |
-| Trigger ID | `TRG000001` |
-| Trigger status | `CI_CERTIFIED` |
-| Clicked chain | `TRUE` |
+| Mathlib umbrella import | Removed |
+| Current trigger | `TRG000002` |
+| Current trigger status | `WORKING` |
+| Current chain | `CLICK_CANDIDATE` |
+| Last-good clicked chain | `TRUE` |
 | Realized clicked chain | `FALSE` |
 | Unconditional edges | `0 / 5` |
 | Spine sealed | `FALSE` |
 
-## Final CI evidence for `TRG000001`
+## Mathlib cutout
 
-The exact clicked-chain source snapshot was:
+The endpoint's direct Mathlib dependency boundary is:
+
+```lean
+Spinal.Spines.Spine_0001.Bottom.MathlibCutout
+```
+
+Its present candidate imports are:
+
+```lean
+Mathlib.Algebra.BigOperators.Group.Finset.Basic
+Mathlib.Analysis.Calculus.ContDiff.Defs
+Mathlib.Analysis.Calculus.Deriv.Basic
+```
+
+The exact specification is recorded in:
+
+```text
+Spinal/Spines/Spine_0001/Bottom/MATHLIB_CUTOUT.json
+```
+
+The current cutout is prepared but not yet externally finalized. It must receive
+an authenticated exact-source `NETCUP_FINAL_PASS` and GitHub artifact
+publication before the current revision can be promoted from `CLICK_CANDIDATE`
+to `CLICKED_CHAIN`.
+
+## Last-good evidence
+
+The last-good clicked-chain source snapshot was:
 
 ```text
 db65a318ab3fb02831a9cf36c26da990511851e2
 ```
 
-It compiled and passed the exact theorem and transitive-axiom audit in GitHub Actions on the Netcup runner through the pinned RH-Spine relay:
+It compiled and passed the exact theorem and transitive-axiom audit on the
+Netcup runner through the historical RH-Spine relay:
 
 ```text
 Executor repository: randogelist/RH-Spine
@@ -195,18 +263,13 @@ Audit:               58 seconds
 Root axioms:         [propext, Classical.choice, Quot.sound]
 ```
 
-Therefore the valid final presentation for this trigger is:
-
-# 🟢 ⟐
-
-Line accounting distinguishes physical lines from the canonical SPINAL delta:
+The historical valid presentation for that exact source revision remains:
 
 ```text
-                              Physical   Canonical nonblank/noncomment
-ConditionalEdgeInputs.lean        56                 28
-ClickedChain.lean                  22                 17
-Total                              78                 45V
+🟢 ⟐
 ```
+
+It does not automatically transfer to the later Mathlib-cutout revision.
 
 Evidence:
 
@@ -217,9 +280,7 @@ Evidence:
 
 ## Evidence boundary
 
-The chain is clicked because every structural edge is represented by a named A-Tierable input and the integrated conditional composition passed final CI certification.
-
-It does **not** prove:
+Neither the historical clicked chain nor the current click candidate proves:
 
 ```text
 A0
@@ -231,31 +292,36 @@ E004
 A5
 ```
 
-Therefore:
+Therefore the current branch remains:
 
 ```text
-CLICKED_CHAIN          = TRUE
+CLICK_CANDIDATE        = TRUE
+CLICKED_CHAIN          = FALSE
 REALIZED_CLICKED_CHAIN = FALSE
 SPINE_SEALED           = FALSE
 ```
 
-## CI routing
+## Current obstruction
 
-The Netcup runner is repository-scoped to `randogelist/RH-Spine`, so direct self-hosted jobs in `randogelist/SPINAL` cannot claim it. The active route is:
+The repository side of the direct-Netcup protocol is prepared. The remaining
+external infrastructure requirement is:
 
 ```text
-SPINAL pinned snapshot
-  → RH-Spine relay branch
-  → GitHub Actions job on the Netcup runner
-  → Lean build and exact audit
-  → evidence artifact
+connect the Netcup direct finalizer
+publish immutable pass objects over HTTPS
+configure NETCUP_ARTIFACT_BASE_URL
+configure NETCUP_ARTIFACT_TOKEN
+configure NETCUP_RECEIPT_HMAC_KEY
+produce one exact-source NETCUP_FINAL_PASS
 ```
 
 No local Lean execution was performed.
 
 ## Next construction work
 
-The five conditional endpoint inputs can now be discharged independently by one-edge Bridge Assemblers. During their construction, direct Netcup verification is allowed. When an edge reaches `TRIGGER_READY`, it must receive a separate final `CI call <trigger-id>` before it may be called `CLOSED_UNCONDITIONAL` or receive `🟢 BRIDGE-CLOSED`.
+After the current cutout receives its exact-source Netcup final pass and GitHub
+binary artifact, the five conditional endpoint inputs can be discharged
+independently by one-edge Bridge Assemblers.
 
 The first candidate is:
 

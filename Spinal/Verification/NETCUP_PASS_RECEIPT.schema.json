@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/randogelist/SPINAL/blob/spine/Spine_0001/bottom/Spinal/Verification/NETCUP_PASS_RECEIPT.schema.json",
+  "title": "SPINAL Netcup Final Pass Receipt",
+  "description": "Immutable receipt emitted by the authorized Netcup direct-work executor after exact-source Lean compilation, exact-type audit, transitive-axiom audit, and binary packaging.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "receipt_id",
+    "repository",
+    "branch",
+    "source_commit",
+    "source_tree",
+    "toolchain",
+    "mathlib_revision",
+    "target_module",
+    "audit_file",
+    "theorem",
+    "exact_type",
+    "axioms",
+    "build_result",
+    "exact_type_audit",
+    "axiom_audit",
+    "source_files",
+    "bundle_name",
+    "bundle_sha256",
+    "bundle_bytes",
+    "bundle_files",
+    "built_at_utc",
+    "executor"
+  ],
+  "properties": {
+    "schema": {
+      "const": "spinal-netcup-pass-v1"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,128}$"
+    },
+    "repository": {
+      "const": "randogelist/SPINAL"
+    },
+    "branch": {
+      "const": "spine/Spine_0001/bottom"
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "source_tree": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "toolchain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mathlib_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "target_module": {
+      "const": "Spinal.Spines.Spine_0001.Bottom.ClickedChain"
+    },
+    "audit_file": {
+      "const": "Spinal/Spines/Spine_0001/Bottom/Audit.lean"
+    },
+    "theorem": {
+      "const": "Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal"
+    },
+    "exact_type": {
+      "const": "UE000101Input -> UE000102Input -> UE000103Input -> UE000104Input -> UE000105Input -> A0 -> A5"
+    },
+    "axioms": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "propext"
+        },
+        {
+          "const": "Classical.choice"
+        },
+        {
+          "const": "Quot.sound"
+        }
+      ],
+      "items": false,
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "build_result": {
+      "const": "PASS"
+    },
+    "exact_type_audit": {
+      "const": "PASS"
+    },
+    "axiom_audit": {
+      "const": "PASS"
+    },
+    "source_files": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "bundle_name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+\\.tar\\.gz$"
+    },
+    "bundle_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bundle_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "bundle_files": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "built_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "executor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "host_id",
+        "workspace_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "NETCUP_DIRECT"
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workspace_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runner_version": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "architecture": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

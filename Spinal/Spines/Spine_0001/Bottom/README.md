@@ -38,11 +38,47 @@ Mathlib.Analysis.Calculus.ContDiff.Defs
 Mathlib.Analysis.Calculus.Deriv.Basic
 ```
 
-The exact cutout specification is recorded in `MATHLIB_CUTOUT.json`. The cutout is compiled in two external lanes:
+The exact cutout specification is recorded in `MATHLIB_CUTOUT.json`.
 
-1. `.github/workflows/spine-0001-bottom-ci.yml` checks out and compiles the exact SPINAL revision on GitHub-hosted Ubuntu 24.04.
-2. The `randogelist/RH-Spine` Netcup relay mirrors the theorem files byte-for-byte and checks every file against its SPINAL Git blob hash before compilation.
+## Direct Netcup work and final publication
 
-Both lanes check the exact conditional root, transitive axiom surface, absence of `import Mathlib`, and the Lake import-closure job count. Local Lean/Lake execution is not part of this workflow.
+Lean development and compilation now belong to the persistent Netcup work lane.
+Candidate edits can be compiled against warm Lake and Mathlib state without
+starting a GitHub Actions run for each iteration.
 
-The previous clicked-chain pass at SPINAL commit `db65a318ab3fb02831a9cf36c26da990511851e2` remains the last-good historical result. Until one of the new exact-source cutout runs succeeds, the current revision remains a `CLICK_CANDIDATE`, not a newly certified `CLICKED_CHAIN`.
+There are two distinct Netcup results:
+
+```text
+NETCUP_WORK_PASS
+```
+
+is an ordinary iterative pass and cannot finalize a milestone.
+
+```text
+NETCUP_FINAL_PASS
+```
+
+is an exact-source, exact-type, axiom-audited pass for one immutable SPINAL
+commit. It includes a compiled `.olean` bundle, source and binary hash
+manifests, and an authenticated receipt.
+
+The GitHub workflow
+
+```text
+.github/workflows/spine-0001-bottom-ci.yml
+```
+
+does not compile Lean. It verifies the Netcup final-pass receipt against the
+exact SPINAL commit, verifies the unchanged binary bundle, uploads it as a
+GitHub Actions artifact, and attaches the
+`spinal/netcup-pass-package` status to the source commit.
+
+The full protocol is specified in
+[`NETCUP_DIRECT_WORK.md`](NETCUP_DIRECT_WORK.md), and the receipt schema is
+[`../../../Verification/NETCUP_PASS_RECEIPT.schema.json`](../../../Verification/NETCUP_PASS_RECEIPT.schema.json).
+
+The previous clicked-chain pass at SPINAL commit
+`db65a318ab3fb02831a9cf36c26da990511851e2` remains the last-good historical
+result. The current Mathlib-cutout revision remains a `CLICK_CANDIDATE` until
+an exact-source `NETCUP_FINAL_PASS` is authenticated and its binary package is
+published by GitHub.

@@ -20,17 +20,14 @@ SPINAL INDEX
     UE000103@1 : E002
     UE000104@1 : E003
     UE000105@1 : E004
-  conditional root:
+  clicked root:
     conditional_edge_chain_to_goal :
       UE000101Input -> UE000102Input -> UE000103Input ->
       UE000104Input -> UE000105Input -> A0 -> A5
   current status:
     CLICK_CANDIDATE
-    MATHLIB_CUTOUT_PREPARED
-    EXTERNAL_EXECUTION_PENDING
   last-good status:
-    CLICKED_CHAIN
-    A_TIER_CONDITIONAL
+    CLICKED_CHAIN / A_TIER_CONDITIONAL
   unknown structural gaps:
     0
   realized unconditional edges:
@@ -40,60 +37,58 @@ SPINAL INDEX
   sealed:
     FALSE
 
-[MATHLIB-CUTOUT-0001]
-  source commit:
-    46b0d13ebf0b62d7e21fecaef062d7a11940374b
-  boundary module:
+[MATHLIB-CUTOUT]
+  boundary:
     Spinal.Spines.Spine_0001.Bottom.MathlibCutout
-  replaces:
-    import Mathlib
-  direct imports:
+  umbrella import:
+    REMOVED
+  candidate direct imports:
     Mathlib.Algebra.BigOperators.Group.Finset.Basic
     Mathlib.Analysis.Calculus.ContDiff.Defs
     Mathlib.Analysis.Calculus.Deriv.Basic
-  manifest:
-    Spinal/Spines/Spine_0001/Bottom/MATHLIB_CUTOUT.json
   status:
-    CI_REQUESTED / NO LEAN RESULT YET
-  local Lean:
-    NOT_PERFORMED
-  required external checks:
-    exact source compilation
-    exact conditional-root type audit
-    transitive axiom audit
-    import-closure job count and timing
+    PREPARED_WAITING_NETCUP_FINAL_PASS
 
-[MATHLIB-CUTOUT-0001-DIRECT-CI]
-  repository:
-    randogelist/SPINAL
+[DIRECT-NETCUP-WORKFLOW]
+  work executor:
+    persistent Netcup workspace
+  ordinary result:
+    NETCUP_WORK_PASS
+  ordinary result may finalize:
+    FALSE
+  final result:
+    NETCUP_FINAL_PASS
+  final pass objects:
+    receipt.json
+    receipt.hmac
+    bundle.tar.gz
+  protocol:
+    Spinal/Spines/Spine_0001/Bottom/NETCUP_DIRECT_WORK.md
+  receipt schema:
+    Spinal/Verification/NETCUP_PASS_RECEIPT.schema.json
+  finalizer:
+    ops/netcup-finalize-pass.py
+
+[GITHUB-PUBLICATION]
   workflow:
     .github/workflows/spine-0001-bottom-ci.yml
-  attempted executors:
-    ubuntu-24.04
-    ubuntu-latest
-  runs:
-    45297897489 FAILURE_BEFORE_STEPS
-    45298027188 FAILURE_BEFORE_STEPS
-  evidence consequence:
-    NO LEAN EXECUTION
-    NO CUTOUT VERDICT
-  accessible diagnostic:
-    job failed before steps and no runner was allocated;
-    exact platform-side cause is not exposed by the accessible job logs
-
-[MATHLIB-CUTOUT-0001-NETCUP-RELAY]
-  repository:
-    randogelist/RH-Spine
-  relay commit:
-    b04782d5121fc7aa36dccc59a68ed1b01a6b2e6b
-  run:
-    45297649292
-  source pin:
-    randogelist/SPINAL@46b0d13ebf0b62d7e21fecaef062d7a11940374b
-  source matching:
-    Git blob manifest checked before Lean
-  status:
-    QUEUED_NO_RUNNER_ASSIGNED
+  role:
+    authenticate Netcup final pass
+    match exact SPINAL source commit and tree
+    verify source and binary hashes
+    publish unchanged compiled bundle as GitHub Actions artifact
+    attach spinal/netcup-pass-package status to source commit
+  Lean execution:
+    FORBIDDEN
+  Lake execution:
+    FORBIDDEN
+  receipt verifier:
+    ops/verify-netcup-pass.py
+  required variable:
+    NETCUP_ARTIFACT_BASE_URL
+  required secrets:
+    NETCUP_ARTIFACT_TOKEN
+    NETCUP_RECEIPT_HMAC_KEY
 
 [SPINE-0001-BOTTOM-LAST-GOOD-CLICK-EVIDENCE]
   SPINAL source commit:
@@ -122,26 +117,20 @@ SPINAL INDEX
   artifact:
     14874650231
     sha256:37fbf2580f07e2e07c421970787b3642f0bb486b95f2dae1248fe7624404d4db
-  applicability to current cutout revision:
-    HISTORICAL_ONLY_PENDING_REVALIDATION
 
-[FIRST-VERIFICATION-OBSTRUCTION]
-  blocked event:
+[CURRENT-TRIGGER]
+  id:
     TRG000002
-  cause:
-    neither external lane has reached Lean execution
-  unresolved requirement:
-    assign an external runner to run 45297649292 or an equivalent exact-source CI
-
-[CI-ROUTING]
-  direct exact-source SPINAL CI:
-    configured but hosted jobs failed before steps
-  direct SPINAL self-hosted Netcup job:
-    unavailable because the runner is repository-scoped to RH-Spine
-  Netcup backend:
-    exact-blob-manifest RH-Spine relay queued
-  local Lean execution:
-    NOT_PERFORMED
+  purpose:
+    revalidate exact clicked chain after Mathlib cutout
+  status:
+    WORKING
+  Netcup final receipt:
+    NONE
+  GitHub binary artifact:
+    NONE
+  first obstruction:
+    direct Netcup finalizer and immutable pass endpoint not connected
 
 [OBSERVER-000001]
   source branch:
@@ -152,6 +141,8 @@ SPINAL INDEX
     FEFFERMAN_B_NOT_A
 
 [NEXT-CONSTRUCTION]
-  consume the first successful exact-source cutout audit, record its job-count
-  reduction, then separately authenticate exact Bridge Assembler branches that
-  realize UE000101@1 through UE000105@1, one edge per branch
+  connect the direct Netcup finalizer and pass endpoint
+  produce an authenticated exact-source NETCUP_FINAL_PASS
+  publish its unchanged binary bundle through GitHub
+  separately authenticate exact Bridge Assembler branches that realize
+  UE000101@1 through UE000105@1, one edge per branch

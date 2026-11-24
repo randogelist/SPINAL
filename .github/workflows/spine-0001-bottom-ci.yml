@@ -1,164 +1,217 @@
-name: "[SPINAL][Spine_0001][BOTTOM][MATHLIB-CUTOUT]"
-run-name: "[SPINAL][CUTOUT][A0→A5][EXACT-SOURCE] ${{ github.sha }}"
+name: "[SPINAL][Spine_0001][PUBLISH-NETCUP-PASS]"
+run-name: "[SPINAL][NETCUP-PASS→ARTIFACT] ${{ github.event.client_payload.receipt_id || inputs.receipt_id }}"
 
 on:
-  push:
-    branches:
-      - 'spine/Spine_0001/bottom'
-    paths:
-      - '.github/workflows/spine-0001-bottom-ci.yml'
-      - 'lakefile.toml'
-      - 'lean-toolchain'
-      - 'Spinal/Spines/Spine_0001/Bottom/**'
+  repository_dispatch:
+    types:
+      - spinal-netcup-pass
   workflow_dispatch:
+    inputs:
+      receipt_id:
+        description: "Immutable Netcup final-pass receipt ID"
+        required: true
+        type: string
+      source_commit:
+        description: "Exact SPINAL commit compiled on Netcup"
+        required: true
+        type: string
 
 permissions:
   contents: read
+  statuses: write
 
 concurrency:
-  group: spinal-spine-0001-bottom-cutout
-  cancel-in-progress: true
+  group: "spinal-netcup-package-${{ github.event.client_payload.source_commit || inputs.source_commit }}"
+  cancel-in-progress: false
 
 jobs:
-  verify:
-    name: "[SPINAL][Spine_0001][BOTTOM] exact-source cutout audit"
+  publish:
+    name: "[SPINAL] verify Netcup pass and publish compiled package"
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 20
+    env:
+      NETCUP_RECEIPT_ID: ${{ github.event.client_payload.receipt_id || inputs.receipt_id }}
+      NETCUP_SOURCE_COMMIT: ${{ github.event.client_payload.source_commit || inputs.source_commit }}
+      NETCUP_ARTIFACT_BASE_URL: ${{ vars.NETCUP_ARTIFACT_BASE_URL }}
+      NETCUP_ARTIFACT_TOKEN: ${{ secrets.NETCUP_ARTIFACT_TOKEN }}
+      NETCUP_RECEIPT_HMAC_KEY: ${{ secrets.NETCUP_RECEIPT_HMAC_KEY }}
+
     steps:
-      - name: Checkout exact SPINAL revision
+      - name: Validate dispatch coordinates
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+
+          receipt_id = os.environ["NETCUP_RECEIPT_ID"]
+          source_commit = os.environ["NETCUP_SOURCE_COMMIT"]
+          assert re.fullmatch(r"[A-Za-z0-9._-]{1,128}", receipt_id), receipt_id
+          assert re.fullmatch(r"[0-9a-f]{40}", source_commit), source_commit
+          print(f"NETCUP_RECEIPT_ID={receipt_id}")
+          print(f"NETCUP_SOURCE_COMMIT={source_commit}")
+          PY
+
+      - name: Checkout the exact SPINAL source revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: ${{ env.NETCUP_SOURCE_COMMIT }}
+          fetch-depth: 1
           persist-credentials: false
           clean: true
 
-      - name: Validate exact source and Mathlib cutout boundary
+      - name: Pin exact source commit and tree
         run: |
           set -euo pipefail
-          mkdir -p ci-results
-          python3 - <<'PY' | tee ci-results/source-validation.txt
+          actual_commit="$(git rev-parse HEAD)"
+          actual_tree="$(git rev-parse 'HEAD^{tree}')"
+          test "$actual_commit" = "$NETCUP_SOURCE_COMMIT"
+          echo "SPINAL_SOURCE_TREE=$actual_tree" >> "$GITHUB_ENV"
+          {
+            echo "SPINAL_SOURCE_COMMIT=$actual_commit"
+            echo "SPINAL_SOURCE_TREE=$actual_tree"
+          } | tee source-pin.txt
+
+      - name: Mark Netcup publication check pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api \
+            --method POST \
+            "repos/${GITHUB_REPOSITORY}/statuses/${NETCUP_SOURCE_COMMIT}" \
+            -f state='pending' \
+            -f context='spinal/netcup-pass-package' \
+            -f description='Verifying Netcup receipt and publishing compiled package' \
+            -f target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+      - name: Download immutable Netcup receipt and binary bundle
+        run: |
+          set -euo pipefail
+          case "$NETCUP_ARTIFACT_BASE_URL" in
+            https://*) ;;
+            *)
+              echo "NETCUP_ARTIFACT_BASE_URL must use https://" >&2
+              exit 2
+              ;;
+          esac
+          test -n "$NETCUP_ARTIFACT_TOKEN"
+          test -n "$NETCUP_RECEIPT_HMAC_KEY"
+          mkdir -p netcup-pass ci-results
+          endpoint="${NETCUP_ARTIFACT_BASE_URL%/}/v1/passes/${NETCUP_RECEIPT_ID}"
+          for file in receipt.json receipt.hmac bundle.tar.gz; do
+            curl \
+              --fail \
+              --location \
+              --retry 3 \
+              --proto '=https' \
+              --tlsv1.2 \
+              --header "Authorization: Bearer ${NETCUP_ARTIFACT_TOKEN}" \
+              "${endpoint}/${file}" \
+              --output "netcup-pass/${file}"
+          done
+          sha256sum \
+            netcup-pass/receipt.json \
+            netcup-pass/receipt.hmac \
+            netcup-pass/bundle.tar.gz \
+            | tee ci-results/downloaded-files.sha256
+
+      - name: Verify Netcup pass, exact source, audit receipt, and bundle bytes
+        run: |
+          set -euo pipefail
+          python3 ops/verify-netcup-pass.py \
+            --receipt netcup-pass/receipt.json \
+            --hmac netcup-pass/receipt.hmac \
+            --bundle netcup-pass/bundle.tar.gz \
+            --expected-receipt-id "$NETCUP_RECEIPT_ID" \
+            --repository "$GITHUB_REPOSITORY" \
+            --branch 'spine/Spine_0001/bottom' \
+            --source-commit "$NETCUP_SOURCE_COMMIT" \
+            --source-tree "$SPINAL_SOURCE_TREE" \
+            --toolchain-file lean-toolchain \
+            --expected-theorem 'Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal' \
+            --expected-type 'UE000101Input -> UE000102Input -> UE000103Input -> UE000104Input -> UE000105Input -> A0 -> A5' \
+            --expected-axioms-json '["propext","Classical.choice","Quot.sound"]' \
+            --required-source lakefile.toml \
+            --required-source lean-toolchain \
+            --required-source Spinal/Spines/Spine_0001/Bottom/MathlibCutout.lean \
+            --required-source Spinal/Spines/Spine_0001/Bottom/MATHLIB_CUTOUT.json \
+            --required-source Spinal/Spines/Spine_0001/Bottom/Target.lean \
+            --required-source Spinal/Spines/Spine_0001/Bottom/Nodes.lean \
+            --required-source Spinal/Spines/Spine_0001/Bottom/BridgeSignatures.lean \
+            --required-source Spinal/Spines/Spine_0001/Bottom/ConditionalClosure.lean \
+            --required-source Spinal/Spines/Spine_0001/Bottom/ConditionalEdgeInputs.lean \
+            --required-source Spinal/Spines/Spine_0001/Bottom/ClickedChain.lean \
+            --required-source Spinal/Spines/Spine_0001/Bottom/Audit.lean \
+            | tee ci-results/netcup-pass-verdict.json
+
+      - name: Record publication metadata
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee ci-results/publication.json
           import json
           import os
-          import subprocess
           from pathlib import Path
 
-          root = Path('.')
-          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-          tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
-          assert commit == os.environ['GITHUB_SHA'], (commit, os.environ['GITHUB_SHA'])
-
-          manifest_path = root / 'Spinal/Spines/Spine_0001/Bottom/MATHLIB_CUTOUT.json'
-          manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-          assert manifest['candidate_status'] == 'PREPARED_PENDING_EXTERNAL_CI'
-
-          cutout = root / 'Spinal/Spines/Spine_0001/Bottom/MathlibCutout.lean'
-          imports = [
-              line.strip().removeprefix('import ')
-              for line in cutout.read_text(encoding='utf-8').splitlines()
-              if line.strip().startswith('import Mathlib.')
-          ]
-          expected = manifest['direct_mathlib_imports']
-          assert imports == expected, (imports, expected)
-          assert len(imports) == 3
-
-          source_root = root / 'Spinal/Spines/Spine_0001/Bottom'
-          for path in source_root.rglob('*.lean'):
-              for line in path.read_text(encoding='utf-8').splitlines():
-                  assert line.strip() != 'import Mathlib', f'umbrella import found in {path}'
-
-          target = source_root / 'Target.lean'
-          first_import = next(
-              line.strip() for line in target.read_text(encoding='utf-8').splitlines()
-              if line.strip().startswith('import ')
-          )
-          assert first_import == 'import Spinal.Spines.Spine_0001.Bottom.MathlibCutout'
-
-          print(f'SPINAL_SOURCE_COMMIT={commit}')
-          print(f'SPINAL_SOURCE_TREE={tree}')
-          print('MATHLIB_UMBRELLA_IMPORT=ABSENT')
-          print(f'MATHLIB_DIRECT_IMPORT_COUNT={len(imports)}')
-          for item in imports:
-              print(f'MATHLIB_DIRECT_IMPORT={item}')
+          receipt = json.loads(Path("netcup-pass/receipt.json").read_text(encoding="utf-8"))
+          print(json.dumps({
+              "schema": "spinal-netcup-publication-v1",
+              "receipt_id": receipt["receipt_id"],
+              "source_commit": receipt["source_commit"],
+              "source_tree": receipt["source_tree"],
+              "bundle_sha256": receipt["bundle_sha256"],
+              "theorem": receipt["theorem"],
+              "exact_type": receipt["exact_type"],
+              "axioms": receipt["axioms"],
+              "github_run_id": os.environ["GITHUB_RUN_ID"],
+              "github_repository": os.environ["GITHUB_REPOSITORY"],
+              "ci_role": "VERIFY_RECEIPT_AND_PUBLISH_ONLY",
+              "lean_executed_in_github_ci": False,
+          }, indent=2, sort_keys=True))
           PY
 
-      - name: Install pinned Lean and resolve Mathlib
-        run: |
-          set -euo pipefail
-          if ! command -v elan >/dev/null 2>&1; then
-            curl --fail --location --retry 3 \
-              https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-              -sSf | sh -s -- -y --default-toolchain none
-          fi
-          export PATH="$HOME/.elan/bin:$PATH"
-          elan toolchain install "$(cat lean-toolchain)"
-          lean --version | tee ci-results/lean-version.txt
-          start="$(date +%s)"
-          lake update
-          lake exe cache get
-          sha256sum lake-manifest.json | tee ci-results/lake-manifest.sha256
-          finish="$(date +%s)"
-          echo "DEPENDENCY_ELAPSED_SECONDS=$((finish-start))" | tee ci-results/dependency-timing.txt
-
-      - name: Compile exact conditional chain through cutout
-        run: |
-          set -euo pipefail
-          export PATH="$HOME/.elan/bin:$PATH"
-          rm -rf .lake/build
-          start="$(date +%s)"
-          lake build Spinal.Spines.Spine_0001.Bottom.ClickedChain \
-            2>&1 | tee ci-results/build.log
-          finish="$(date +%s)"
-          echo "ELAPSED_SECONDS=$((finish-start))" | tee ci-results/build-timing.txt
-
-      - name: Measure import-closure build graph
-        run: |
-          set -euo pipefail
-          python3 - <<'PY' | tee ci-results/cutout-metrics.txt
-          import re
-          from pathlib import Path
-
-          log = Path('ci-results/build.log').read_text(encoding='utf-8', errors='replace')
-          matches = re.findall(r'Build completed successfully \((\d+) jobs\)', log)
-          assert matches, 'Lake job-count receipt missing'
-          print(f'IMPORT_CLOSURE_BUILD_JOBS={int(matches[-1])}')
-          print('DIRECT_MATHLIB_IMPORTS=3')
-          print('UMBRELLA_IMPORTS=0')
-          PY
-
-      - name: Audit exact root type and transitive axioms
-        run: |
-          set -euo pipefail
-          export PATH="$HOME/.elan/bin:$PATH"
-          start="$(date +%s)"
-          lake env lean Spinal/Spines/Spine_0001/Bottom/Audit.lean \
-            2>&1 | tee ci-results/audit.log
-          finish="$(date +%s)"
-          echo "AUDIT_ELAPSED_SECONDS=$((finish-start))" | tee ci-results/audit-timing.txt
-          python3 - <<'PY' | tee ci-results/audit-verdict.txt
-          from pathlib import Path
-
-          log = Path('ci-results/audit.log').read_text(encoding='utf-8', errors='replace')
-          required = [
-              'Spinal.Spine_0001.Bottom.T3RegularNonTimeAnalyticUnforcedNSE : Prop',
-              'Spinal.Spine_0001.Bottom.conditional_bottom_closure',
-              'Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal',
-              "'Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal' depends on axioms: [propext, Classical.choice, Quot.sound]",
-          ]
-          for item in required:
-              assert item in log, f'missing audit receipt: {item}'
-          print('EXACT_NAME_AND_ROOT_AUDIT=PASS')
-          print('TRANSITIVE_AXIOM_AUDIT=PASS')
-          print('ROOT_AXIOMS=[propext, Classical.choice, Quot.sound]')
-          PY
-
-      - name: Preserve exact-source cutout evidence
-        if: always()
+      - name: Publish exact Netcup binary and receipt as GitHub artifact
+        id: publish
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: spinal-bottom-mathlib-cutout-${{ github.sha }}-${{ github.run_attempt }}
+          name: spinal-netcup-pass-${{ env.NETCUP_SOURCE_COMMIT }}-${{ env.NETCUP_RECEIPT_ID }}
           path: |
+            netcup-pass/
             ci-results/
-            lakefile.toml
+            source-pin.txt
             lean-toolchain
-            Spinal/Spines/Spine_0001/Bottom/
+            lakefile.toml
+            Spinal/Verification/NETCUP_PASS_RECEIPT.schema.json
+            ops/verify-netcup-pass.py
+            ops/netcup-finalize-pass.py
           if-no-files-found: error
           retention-days: 90
+          compression-level: 0
+
+      - name: Point source commit status to the published Netcup artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_URL: ${{ steps.publish.outputs.artifact-url }}
+        run: |
+          set -euo pipefail
+          gh api \
+            --method POST \
+            "repos/${GITHUB_REPOSITORY}/statuses/${NETCUP_SOURCE_COMMIT}" \
+            -f state='success' \
+            -f context='spinal/netcup-pass-package' \
+            -f description='Netcup pass verified; compiled package published' \
+            -f target_url="${ARTIFACT_URL}"
+
+      - name: Mark source commit status failed
+        if: ${{ failure() }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api \
+            --method POST \
+            "repos/${GITHUB_REPOSITORY}/statuses/${NETCUP_SOURCE_COMMIT}" \
+            -f state='failure' \
+            -f context='spinal/netcup-pass-package' \
+            -f description='Netcup receipt or compiled package verification failed' \
+            -f target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
