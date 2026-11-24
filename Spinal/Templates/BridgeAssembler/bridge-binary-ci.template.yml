@@ -1,8 +1,8 @@
 name: "[SPINAL][BRIDGE][FINAL-CERTIFY-AND-PACKAGE]"
 
-# Template only. Copy into the authenticated Bridge Assembler or its authorized
-# Netcup relay and replace the default contract path. Construction runs may use
-# Netcup directly; this workflow is the final trigger certification call.
+# Template only. Copy this into an authenticated Bridge Assembler branch or its
+# authorized Netcup relay. Netcup construction passes do not invoke this gate.
+# This workflow is called only after the exact bridge trigger is TRIGGER_READY.
 
 on:
   workflow_dispatch:
@@ -11,8 +11,12 @@ on:
         description: "Registered BRIDGE_CLOSURE trigger ID"
         required: true
         type: string
+      source_revision:
+        description: "Exact 40-hex Bridge Assembler source revision"
+        required: true
+        type: string
       contract_path:
-        description: "Path to SPINAL_BRIDGE_BINARY_CONTRACT_V1 JSON"
+        description: "Path to SPINAL_BRIDGE_BINARY_CONTRACT_V1 JSON in this checkout"
         required: true
         default: "BinaryTrace/bridge-binary-contract.json"
         type: string
@@ -33,32 +37,36 @@ jobs:
     env:
       CONTRACT: ${{ inputs.contract_path }}
       TRIGGER_ID: ${{ inputs.trigger_id }}
+      SPINAL_SOURCE_REVISION: ${{ inputs.source_revision }}
       PACKAGE_DIR: ${{ runner.temp }}/spinal-bridge-package
     steps:
-      - name: Checkout exact authenticated revision without deleting warm state
+      - name: Checkout exact executor snapshot without deleting warm state
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
           clean: false
           fetch-depth: 1
 
-      - name: Validate static bridge contract
+      - name: Validate contract and source identity
         run: |
           set -euo pipefail
-          python3 Spinal/Packaging/bridge_binary_pack.py preflight "$CONTRACT"
+          test "$SPINAL_SOURCE_REVISION" != ""
+          test "${#SPINAL_SOURCE_REVISION}" -eq 40
+          python3 Spinal/Packaging/bridge_binary_pack_v1.py preflight "$CONTRACT"
           python3 - <<'PY' >> "$GITHUB_ENV"
           import json, os
           c = json.load(open(os.environ['CONTRACT'], encoding='utf-8'))
+          assert c['pins']['source_commit'] == os.environ['SPINAL_SOURCE_REVISION']
           print('BRIDGE_ID=' + c['bridge_id'])
           print('BRIDGE_VERSION=' + str(c['version']))
           print('BRIDGE_CALL_ID=' + c['call_id'])
           print('BRIDGE_MODULE=' + c['bridge']['module'])
           print('BRIDGE_THEOREM=' + c['bridge']['theorem'])
           print('BRIDGE_AUDIT_FILE=' + c['bridge']['audit_file'])
-          print('EXPECTED_SOURCE_COMMIT=' + c['pins']['source_commit'])
           print('GHCR_REPOSITORY=' + c['publication']['ghcr_repository'])
+          print('ARCHIVE_BRANCH=' + c['publication']['archive_branch'])
           PY
-          test "$GITHUB_SHA" = "$(python3 -c 'import json,os; print(json.load(open(os.environ["CONTRACT"]))["pins"]["source_commit"])')"
+          echo "SPINAL_BRIDGE_SOURCE_PIN=PASS"
 
       - name: Authenticate exact Lean and dependency pins
         run: |
@@ -74,12 +82,16 @@ jobs:
           import hashlib, json, os, pathlib, subprocess
           c = json.load(open(os.environ['CONTRACT'], encoding='utf-8'))
           assert pathlib.Path('lean-toolchain').read_text().strip() == c['pins']['lean_toolchain']
+          manifest = json.loads(pathlib.Path('lake-manifest.json').read_text())
+          revisions = {p['name']: p.get('rev') for p in manifest.get('packages', [])}
+          assert revisions.get('mathlib') == c['pins']['mathlib_revision']
           manifest_hash = hashlib.sha256(pathlib.Path('lake-manifest.json').read_bytes()).hexdigest()
-          assert manifest_hash == c['pins']['lake_manifest_sha256'], (manifest_hash, c['pins']['lake_manifest_sha256'])
-          lean = subprocess.check_output(['lean', '--print-prefix'], text=True).strip() + '/bin/lean'
-          compiler_hash = hashlib.sha256(pathlib.Path(lean).read_bytes()).hexdigest()
-          assert compiler_hash == c['pins']['lean_binary_sha256'], (compiler_hash, c['pins']['lean_binary_sha256'])
-          print('SPINAL_BRIDGE_PINS=PASS')
+          assert manifest_hash == c['pins']['lake_manifest_sha256']
+          prefix = subprocess.check_output(['lean', '--print-prefix'], text=True).strip()
+          compiler = pathlib.Path(prefix) / 'bin' / 'lean'
+          compiler_hash = hashlib.sha256(compiler.read_bytes()).hexdigest()
+          assert compiler_hash == c['pins']['lean_binary_sha256']
+          print('SPINAL_BRIDGE_COMPILER_AND_DEPENDENCY_PINS=PASS')
           PY
 
       - name: Compile the exact bridge module
@@ -91,7 +103,7 @@ jobs:
           finish="$(date +%s)"
           echo "BUILD_ELAPSED_SECONDS=$((finish-start))" | tee ci-results/build-timing.txt
 
-      - name: Audit endpoint-to-endpoint type and transitive axioms
+      - name: Audit exact endpoint-to-endpoint type and transitive axioms
         run: |
           set -euo pipefail
           export PATH="$HOME/.elan/bin:$PATH"
@@ -104,7 +116,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf "$PACKAGE_DIR"
-          python3 Spinal/Packaging/bridge_binary_pack.py pack \
+          python3 Spinal/Packaging/bridge_binary_pack_v1.py pack \
             --contract "$CONTRACT" \
             --project-root . \
             --audit-log ci-results/type-and-axiom-audit.log \
@@ -112,13 +124,13 @@ jobs:
             --compiler-log ci-results/compiler.log \
             --lake-manifest lake-manifest.json \
             --output "$PACKAGE_DIR"
-          python3 Spinal/Packaging/bridge_binary_pack.py verify "$PACKAGE_DIR"
+          python3 Spinal/Packaging/bridge_binary_pack_v1.py verify "$PACKAGE_DIR"
 
-      - name: Upload run-indexed bridge package
+      - name: Upload run-indexed bridge binary package
         id: package
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: spinal-bridge-${{ env.BRIDGE_ID }}-v${{ env.BRIDGE_VERSION }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: spinal-bridge-${{ env.BRIDGE_ID }}-v${{ env.BRIDGE_VERSION }}-${{ inputs.source_revision }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.PACKAGE_DIR }}/
           if-no-files-found: error
           retention-days: 90
@@ -131,7 +143,7 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          image="${GHCR_REPOSITORY,,}:${BRIDGE_ID,,}-v${BRIDGE_VERSION}-${GITHUB_SHA:0:12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          image="${GHCR_REPOSITORY,,}:${BRIDGE_ID,,}-v${BRIDGE_VERSION}-${SPINAL_SOURCE_REVISION:0:12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           context="$RUNNER_TEMP/spinal-bridge-image"
           rm -rf "$context"
           mkdir -p "$context/bridge"
@@ -139,13 +151,14 @@ jobs:
           printf 'FROM scratch\nCOPY bridge/ /bridge/\n' > "$context/Dockerfile"
           docker build --pull=false \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
-            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.revision=$SPINAL_SOURCE_REVISION" \
             --label "io.spinal.schema=SPINAL_BRIDGE_BINARY_V1" \
             --label "io.spinal.bridge.call_id=$BRIDGE_CALL_ID" \
             -t "$image" "$context"
           docker push "$image" | tee ci-results/ghcr-push.log
           digest_ref="$(docker inspect --format='{{index .RepoDigests 0}}' "$image")"
           test -n "$digest_ref"
+          case "$digest_ref" in *@sha256:*) ;; *) exit 1 ;; esac
           echo "reference=$digest_ref" >> "$GITHUB_OUTPUT"
           printf '%s\n' "$digest_ref" | tee ci-results/ghcr-digest.txt
 
@@ -164,13 +177,15 @@ jobs:
           entry = json.loads(base_path.read_text())
           entry.update({
               'trigger_id': os.environ['TRIGGER_ID'],
+              'archive_branch': os.environ['ARCHIVE_BRANCH'],
               'ci_trigger_status': 'CI_CERTIFIED',
               'status': 'FROZEN_UNCONDITIONAL',
               'callable': True,
               'ci': {
-                  'repository': os.environ['GITHUB_REPOSITORY'],
+                  'executor_repository': os.environ['GITHUB_REPOSITORY'],
+                  'executor_commit': os.environ['GITHUB_SHA'],
                   'workflow': os.environ['GITHUB_WORKFLOW'],
-                  'source_commit': os.environ['GITHUB_SHA'],
+                  'source_commit': os.environ['SPINAL_SOURCE_REVISION'],
                   'run_id': int(os.environ['GITHUB_RUN_ID']),
                   'run_attempt': int(os.environ['GITHUB_RUN_ATTEMPT']),
                   'job': os.environ['GITHUB_JOB'],
@@ -186,7 +201,7 @@ jobs:
           print(out.read_text())
           PY
 
-      - name: Upload CI index receipt
+      - name: Upload CI-generated index receipt
         id: index
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -195,7 +210,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Final callable gate
+      - name: Final callable gate and green sign
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -204,6 +219,8 @@ jobs:
           assert entry['status'] == 'FROZEN_UNCONDITIONAL'
           assert entry['ci_trigger_status'] == 'CI_CERTIFIED'
           assert entry['callable'] is True
+          assert entry['source_commit'] == os.environ['SPINAL_SOURCE_REVISION']
+          assert entry['archive_branch'] == os.environ['ARCHIVE_BRANCH']
           assert '@sha256:' in entry['oci_reference']
           assert entry['ci']['artifact_digest'].startswith('sha256:')
           print('SPINAL_BRIDGE_CALLABLE_GATE=PASS')
@@ -213,16 +230,18 @@ jobs:
             echo
             echo "- Call ID: $BRIDGE_CALL_ID"
             echo "- Exact theorem: $BRIDGE_THEOREM"
-            echo "- Source revision: $GITHUB_SHA"
+            echo "- Source revision: $SPINAL_SOURCE_REVISION"
+            echo "- Archive branch: $ARCHIVE_BRANCH"
             echo "- GitHub artifact: ${{ steps.package.outputs.artifact-url }}"
             echo "- OCI: ${{ steps.oci.outputs.reference }}"
+            echo "- Index artifact: ${{ steps.index.outputs.artifact-url }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Retain failure evidence
+      - name: Retain final-CI failure evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: spinal-bridge-final-evidence-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: spinal-bridge-final-evidence-${{ inputs.source_revision }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ci-results/
           if-no-files-found: warn
           retention-days: 90
