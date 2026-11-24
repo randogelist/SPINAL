@@ -27,7 +27,7 @@ SPINAL INDEX
   current status:
     CLICK_CANDIDATE
     MATHLIB_CUTOUT_PREPARED
-    EXTERNAL_REVALIDATION_REQUESTED
+    EXTERNAL_EXECUTION_PENDING
   last-good status:
     CLICKED_CHAIN
     A_TIER_CONDITIONAL
@@ -41,6 +41,8 @@ SPINAL INDEX
     FALSE
 
 [MATHLIB-CUTOUT-0001]
+  source commit:
+    46b0d13ebf0b62d7e21fecaef062d7a11940374b
   boundary module:
     Spinal.Spines.Spine_0001.Bottom.MathlibCutout
   replaces:
@@ -52,7 +54,7 @@ SPINAL INDEX
   manifest:
     Spinal/Spines/Spine_0001/Bottom/MATHLIB_CUTOUT.json
   status:
-    CI_REQUESTED
+    CI_REQUESTED / NO LEAN RESULT YET
   local Lean:
     NOT_PERFORMED
   required external checks:
@@ -66,12 +68,18 @@ SPINAL INDEX
     randogelist/SPINAL
   workflow:
     .github/workflows/spine-0001-bottom-ci.yml
-  executor:
-    GitHub-hosted Ubuntu 24.04
-  source:
-    exact pushed SPINAL revision
-  status:
-    REQUESTED_BY_WORKFLOW_COMMIT
+  attempted executors:
+    ubuntu-24.04
+    ubuntu-latest
+  runs:
+    45297897489 FAILURE_BEFORE_STEPS
+    45298027188 FAILURE_BEFORE_STEPS
+  evidence consequence:
+    NO LEAN EXECUTION
+    NO CUTOUT VERDICT
+  accessible diagnostic:
+    job failed before steps and no runner was allocated;
+    exact platform-side cause is not exposed by the accessible job logs
 
 [MATHLIB-CUTOUT-0001-NETCUP-RELAY]
   repository:
@@ -85,7 +93,7 @@ SPINAL INDEX
   source matching:
     Git blob manifest checked before Lean
   status:
-    QUEUED_BEHIND_EXISTING_RUNNER_WORK
+    QUEUED_NO_RUNNER_ASSIGNED
 
 [SPINE-0001-BOTTOM-LAST-GOOD-CLICK-EVIDENCE]
   SPINAL source commit:
@@ -117,13 +125,21 @@ SPINAL INDEX
   applicability to current cutout revision:
     HISTORICAL_ONLY_PENDING_REVALIDATION
 
+[FIRST-VERIFICATION-OBSTRUCTION]
+  blocked event:
+    TRG000002
+  cause:
+    neither external lane has reached Lean execution
+  unresolved requirement:
+    assign an external runner to run 45297649292 or an equivalent exact-source CI
+
 [CI-ROUTING]
   direct exact-source SPINAL CI:
-    GitHub-hosted workflow enabled
+    configured but hosted jobs failed before steps
   direct SPINAL self-hosted Netcup job:
     unavailable because the runner is repository-scoped to RH-Spine
   Netcup backend:
-    exact-blob-manifest RH-Spine relay
+    exact-blob-manifest RH-Spine relay queued
   local Lean execution:
     NOT_PERFORMED
 
