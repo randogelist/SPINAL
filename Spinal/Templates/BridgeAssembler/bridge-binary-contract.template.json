@@ -10,14 +10,14 @@
     "declaration": "Spinal.Spine_0001.Bottom.A0",
     "interface_module": "Spinal.ArchivedBridges.BR000001.SourceEndpoint",
     "interface_source": "BinaryTrace/SourceEndpoint.lean",
-    "statement_sha256": "<sha256-of-canonical-source-statement>"
+    "statement_sha256": "<sha256-of-complete-source-interface-file>"
   },
   "destination": {
     "node_id": "A1",
     "declaration": "Spinal.Spine_0001.Bottom.A1",
     "interface_module": "Spinal.ArchivedBridges.BR000001.DestinationEndpoint",
     "interface_source": "BinaryTrace/DestinationEndpoint.lean",
-    "statement_sha256": "<sha256-of-canonical-destination-statement>"
+    "statement_sha256": "<sha256-of-complete-destination-interface-file>"
   },
   "bridge": {
     "module": "Spinal.ArchivedBridges.BR000001.Bridge",
@@ -36,7 +36,7 @@
     "source_repository": "randogelist/SPINAL",
     "source_branch": "bridge_assembler/Spine_0001/bottom/A0-to-A1",
     "source_commit": "<40-hex-commit>",
-    "source_tree_sha256": "<sha256>",
+    "source_tree_sha256": "<sha256-over-canonical-path-to-file-digest-map>",
     "lean_toolchain": "leanprover/lean4:v4.33.1",
     "lean_binary_sha256": "<sha256>",
     "mathlib_revision": "0df444a360eaa60ab8c11dca51a86af692955474",
@@ -56,6 +56,7 @@
     "status": "MEASUREMENT_PENDING"
   },
   "publication": {
+    "archive_branch": "archive/bridge_assembler/Spine_0001/bottom/A0-to-A1_UNCONDITIONAL",
     "github_artifact_retention_days": 90,
     "publish_ghcr": true,
     "ghcr_repository": "ghcr.io/randogelist/spinal-bridge-binaries"
