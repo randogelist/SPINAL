@@ -20,11 +20,15 @@ SPINAL INDEX
     UE000103@1 : E002
     UE000104@1 : E003
     UE000105@1 : E004
-  clicked root:
+  conditional root:
     conditional_edge_chain_to_goal :
       UE000101Input -> UE000102Input -> UE000103Input ->
       UE000104Input -> UE000105Input -> A0 -> A5
-  status:
+  current status:
+    CLICK_CANDIDATE
+    MATHLIB_CUTOUT_PREPARED
+    EXTERNAL_REVALIDATION_PENDING
+  last-good status:
     CLICKED_CHAIN
     A_TIER_CONDITIONAL
   unknown structural gaps:
@@ -36,7 +40,28 @@ SPINAL INDEX
   sealed:
     FALSE
 
-[SPINE-0001-BOTTOM-CLICK-EVIDENCE]
+[MATHLIB-CUTOUT-0001]
+  boundary module:
+    Spinal.Spines.Spine_0001.Bottom.MathlibCutout
+  replaces:
+    import Mathlib
+  direct imports:
+    Mathlib.Algebra.BigOperators.Group.Finset.Basic
+    Mathlib.Analysis.Calculus.ContDiff.Defs
+    Mathlib.Analysis.Calculus.Deriv.Basic
+  manifest:
+    Spinal/Spines/Spine_0001/Bottom/MATHLIB_CUTOUT.json
+  status:
+    PREPARED_PENDING_EXTERNAL_CI
+  local Lean:
+    NOT_PERFORMED
+  required external checks:
+    exact source compilation
+    exact conditional-root type audit
+    transitive axiom audit
+    import-closure job count and timing
+
+[SPINE-0001-BOTTOM-LAST-GOOD-CLICK-EVIDENCE]
   SPINAL source commit:
     db65a318ab3fb02831a9cf36c26da990511851e2
   executor:
@@ -63,12 +88,16 @@ SPINAL INDEX
   artifact:
     14874650231
     sha256:37fbf2580f07e2e07c421970787b3642f0bb486b95f2dae1248fe7624404d4db
+  applicability to current cutout revision:
+    HISTORICAL_ONLY_PENDING_REVALIDATION
 
 [CI-ROUTING]
   direct SPINAL self-hosted job:
     unavailable because the Netcup runner is repository-scoped to RH-Spine
   active backend:
     pinned RH-Spine Netcup relay
+  current cutout relay:
+    PENDING
   local Lean execution:
     NOT_PERFORMED
 
@@ -81,5 +110,6 @@ SPINAL INDEX
     FEFFERMAN_B_NOT_A
 
 [NEXT-CONSTRUCTION]
-  separately authenticate exact Bridge Assembler branches that realize
+  externally validate MATHLIB-CUTOUT-0001 against the exact SPINAL revision,
+  then separately authenticate exact Bridge Assembler branches that realize
   UE000101@1 through UE000105@1, one edge per branch

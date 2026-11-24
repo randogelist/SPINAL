@@ -1,0 +1,24 @@
+{
+  "schema": "spinal-mathlib-cutout-v1",
+  "scope": "Spinal.Spines.Spine_0001.Bottom.Target",
+  "boundary_module": "Spinal.Spines.Spine_0001.Bottom.MathlibCutout",
+  "replaces_direct_import": "Mathlib",
+  "direct_mathlib_imports": [
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+    "Mathlib.Analysis.Calculus.ContDiff.Defs",
+    "Mathlib.Analysis.Calculus.Deriv.Basic"
+  ],
+  "required_symbol_surface": [
+    "Real",
+    "Fin",
+    "Set.Ici",
+    "Finset.sum",
+    "fderiv",
+    "deriv",
+    "ContDiff",
+    "ContDiffOn",
+    "AnalyticWithinAt"
+  ],
+  "candidate_status": "PREPARED_PENDING_EXTERNAL_CI",
+  "local_lean_execution": "NOT_PERFORMED"
+}
