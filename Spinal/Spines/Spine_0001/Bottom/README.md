@@ -38,8 +38,11 @@ Mathlib.Analysis.Calculus.ContDiff.Defs
 Mathlib.Analysis.Calculus.Deriv.Basic
 ```
 
-The exact cutout specification is recorded in `MATHLIB_CUTOUT.json`. This is a prepared source candidate only until an external source-matched Lean run compiles the exact SPINAL revision, checks `conditional_edge_chain_to_goal`, audits its transitive axioms, and records the reduced import closure and timings.
+The exact cutout specification is recorded in `MATHLIB_CUTOUT.json`. The cutout is compiled in two external lanes:
 
-The previous clicked-chain pass at SPINAL commit `db65a318ab3fb02831a9cf36c26da990511851e2` remains the last-good historical result. The current import-cutout revision is therefore a `CLICK_CANDIDATE`, not yet a newly certified `CLICKED_CHAIN`.
+1. `.github/workflows/spine-0001-bottom-ci.yml` checks out and compiles the exact SPINAL revision on GitHub-hosted Ubuntu 24.04.
+2. The `randogelist/RH-Spine` Netcup relay mirrors the theorem files byte-for-byte and checks every file against its SPINAL Git blob hash before compilation.
 
-CI uses the repository-scoped Netcup runner through the pinned `randogelist/RH-Spine` relay. Local Lean/Lake execution is not part of this workflow.
+Both lanes check the exact conditional root, transitive axiom surface, absence of `import Mathlib`, and the Lake import-closure job count. Local Lean/Lake execution is not part of this workflow.
+
+The previous clicked-chain pass at SPINAL commit `db65a318ab3fb02831a9cf36c26da990511851e2` remains the last-good historical result. Until one of the new exact-source cutout runs succeeds, the current revision remains a `CLICK_CANDIDATE`, not a newly certified `CLICKED_CHAIN`.

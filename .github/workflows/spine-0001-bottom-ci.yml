@@ -1,18 +1,5 @@
-name: "[SPINAL][Spine_0001][BOTTOM][DIRECT-RUNNER-DISABLED]"
-run-name: "[SPINAL][Spine_0001][DIRECT-RUNNER-DISABLED] ${{ github.sha }}"
-
-# The Netcup runner is repository-scoped to randogelist/RH-Spine. A job in
-# randogelist/SPINAL with labels [self-hosted, linux, x64, rh-spine] therefore
-# remains queued even though the same labels run successfully in RH-Spine.
-#
-# Current external backend:
-#   randogelist/RH-Spine
-#   branch ci/persistent-verifier-cache
-#   workflow .github/workflows/spinal-spine-0001-bottom-relay.yml
-#
-# This skipped workflow intentionally shares the former concurrency group so
-# that this commit cancels the stale queued direct job without allocating a
-# GitHub-hosted or self-hosted runner.
+name: "[SPINAL][Spine_0001][BOTTOM][MATHLIB-CUTOUT]"
+run-name: "[SPINAL][CUTOUT][A0→A5][EXACT-SOURCE] ${{ github.sha }}"
 
 on:
   push:
@@ -20,19 +7,158 @@ on:
       - 'spine/Spine_0001/bottom'
     paths:
       - '.github/workflows/spine-0001-bottom-ci.yml'
+      - 'lakefile.toml'
+      - 'lean-toolchain'
+      - 'Spinal/Spines/Spine_0001/Bottom/**'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: spinal-spine-0001-bottom
+  group: spinal-spine-0001-bottom-cutout
   cancel-in-progress: true
 
 jobs:
-  direct-runner-unavailable:
-    if: ${{ false }}
-    name: "Use pinned RH-Spine Netcup relay"
-    runs-on: ubuntu-latest
+  verify:
+    name: "[SPINAL][Spine_0001][BOTTOM] exact-source cutout audit"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     steps:
-      - run: echo "Execution is intentionally delegated to the RH-Spine Netcup relay."
+      - name: Checkout exact SPINAL revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          clean: true
+
+      - name: Validate exact source and Mathlib cutout boundary
+        run: |
+          set -euo pipefail
+          mkdir -p ci-results
+          python3 - <<'PY' | tee ci-results/source-validation.txt
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          root = Path('.')
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+          assert commit == os.environ['GITHUB_SHA'], (commit, os.environ['GITHUB_SHA'])
+
+          manifest_path = root / 'Spinal/Spines/Spine_0001/Bottom/MATHLIB_CUTOUT.json'
+          manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+          assert manifest['candidate_status'] == 'PREPARED_PENDING_EXTERNAL_CI'
+
+          cutout = root / 'Spinal/Spines/Spine_0001/Bottom/MathlibCutout.lean'
+          imports = [
+              line.strip().removeprefix('import ')
+              for line in cutout.read_text(encoding='utf-8').splitlines()
+              if line.strip().startswith('import Mathlib.')
+          ]
+          expected = manifest['direct_mathlib_imports']
+          assert imports == expected, (imports, expected)
+          assert len(imports) == 3
+
+          source_root = root / 'Spinal/Spines/Spine_0001/Bottom'
+          for path in source_root.rglob('*.lean'):
+              for line in path.read_text(encoding='utf-8').splitlines():
+                  assert line.strip() != 'import Mathlib', f'umbrella import found in {path}'
+
+          target = source_root / 'Target.lean'
+          first_import = next(
+              line.strip() for line in target.read_text(encoding='utf-8').splitlines()
+              if line.strip().startswith('import ')
+          )
+          assert first_import == 'import Spinal.Spines.Spine_0001.Bottom.MathlibCutout'
+
+          print(f'SPINAL_SOURCE_COMMIT={commit}')
+          print(f'SPINAL_SOURCE_TREE={tree}')
+          print('MATHLIB_UMBRELLA_IMPORT=ABSENT')
+          print(f'MATHLIB_DIRECT_IMPORT_COUNT={len(imports)}')
+          for item in imports:
+              print(f'MATHLIB_DIRECT_IMPORT={item}')
+          PY
+
+      - name: Install pinned Lean and resolve Mathlib
+        run: |
+          set -euo pipefail
+          if ! command -v elan >/dev/null 2>&1; then
+            curl --fail --location --retry 3 \
+              https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+              -sSf | sh -s -- -y --default-toolchain none
+          fi
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version | tee ci-results/lean-version.txt
+          start="$(date +%s)"
+          lake update
+          lake exe cache get
+          sha256sum lake-manifest.json | tee ci-results/lake-manifest.sha256
+          finish="$(date +%s)"
+          echo "DEPENDENCY_ELAPSED_SECONDS=$((finish-start))" | tee ci-results/dependency-timing.txt
+
+      - name: Compile exact conditional chain through cutout
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          rm -rf .lake/build
+          start="$(date +%s)"
+          lake build Spinal.Spines.Spine_0001.Bottom.ClickedChain \
+            2>&1 | tee ci-results/build.log
+          finish="$(date +%s)"
+          echo "ELAPSED_SECONDS=$((finish-start))" | tee ci-results/build-timing.txt
+
+      - name: Measure import-closure build graph
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee ci-results/cutout-metrics.txt
+          import re
+          from pathlib import Path
+
+          log = Path('ci-results/build.log').read_text(encoding='utf-8', errors='replace')
+          matches = re.findall(r'Build completed successfully \((\d+) jobs\)', log)
+          assert matches, 'Lake job-count receipt missing'
+          print(f'IMPORT_CLOSURE_BUILD_JOBS={int(matches[-1])}')
+          print('DIRECT_MATHLIB_IMPORTS=3')
+          print('UMBRELLA_IMPORTS=0')
+          PY
+
+      - name: Audit exact root type and transitive axioms
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          start="$(date +%s)"
+          lake env lean Spinal/Spines/Spine_0001/Bottom/Audit.lean \
+            2>&1 | tee ci-results/audit.log
+          finish="$(date +%s)"
+          echo "AUDIT_ELAPSED_SECONDS=$((finish-start))" | tee ci-results/audit-timing.txt
+          python3 - <<'PY' | tee ci-results/audit-verdict.txt
+          from pathlib import Path
+
+          log = Path('ci-results/audit.log').read_text(encoding='utf-8', errors='replace')
+          required = [
+              'Spinal.Spine_0001.Bottom.T3RegularNonTimeAnalyticUnforcedNSE : Prop',
+              'Spinal.Spine_0001.Bottom.conditional_bottom_closure',
+              'Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal',
+              "'Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          ]
+          for item in required:
+              assert item in log, f'missing audit receipt: {item}'
+          print('EXACT_NAME_AND_ROOT_AUDIT=PASS')
+          print('TRANSITIVE_AXIOM_AUDIT=PASS')
+          print('ROOT_AXIOMS=[propext, Classical.choice, Quot.sound]')
+          PY
+
+      - name: Preserve exact-source cutout evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spinal-bottom-mathlib-cutout-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            lakefile.toml
+            lean-toolchain
+            Spinal/Spines/Spine_0001/Bottom/
+          if-no-files-found: error
+          retention-days: 90

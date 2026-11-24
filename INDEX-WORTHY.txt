@@ -27,7 +27,7 @@ SPINAL INDEX
   current status:
     CLICK_CANDIDATE
     MATHLIB_CUTOUT_PREPARED
-    EXTERNAL_REVALIDATION_PENDING
+    EXTERNAL_REVALIDATION_REQUESTED
   last-good status:
     CLICKED_CHAIN
     A_TIER_CONDITIONAL
@@ -52,7 +52,7 @@ SPINAL INDEX
   manifest:
     Spinal/Spines/Spine_0001/Bottom/MATHLIB_CUTOUT.json
   status:
-    PREPARED_PENDING_EXTERNAL_CI
+    CI_REQUESTED
   local Lean:
     NOT_PERFORMED
   required external checks:
@@ -60,6 +60,32 @@ SPINAL INDEX
     exact conditional-root type audit
     transitive axiom audit
     import-closure job count and timing
+
+[MATHLIB-CUTOUT-0001-DIRECT-CI]
+  repository:
+    randogelist/SPINAL
+  workflow:
+    .github/workflows/spine-0001-bottom-ci.yml
+  executor:
+    GitHub-hosted Ubuntu 24.04
+  source:
+    exact pushed SPINAL revision
+  status:
+    REQUESTED_BY_WORKFLOW_COMMIT
+
+[MATHLIB-CUTOUT-0001-NETCUP-RELAY]
+  repository:
+    randogelist/RH-Spine
+  relay commit:
+    b04782d5121fc7aa36dccc59a68ed1b01a6b2e6b
+  run:
+    45297649292
+  source pin:
+    randogelist/SPINAL@46b0d13ebf0b62d7e21fecaef062d7a11940374b
+  source matching:
+    Git blob manifest checked before Lean
+  status:
+    QUEUED_BEHIND_EXISTING_RUNNER_WORK
 
 [SPINE-0001-BOTTOM-LAST-GOOD-CLICK-EVIDENCE]
   SPINAL source commit:
@@ -92,12 +118,12 @@ SPINAL INDEX
     HISTORICAL_ONLY_PENDING_REVALIDATION
 
 [CI-ROUTING]
-  direct SPINAL self-hosted job:
-    unavailable because the Netcup runner is repository-scoped to RH-Spine
-  active backend:
-    pinned RH-Spine Netcup relay
-  current cutout relay:
-    PENDING
+  direct exact-source SPINAL CI:
+    GitHub-hosted workflow enabled
+  direct SPINAL self-hosted Netcup job:
+    unavailable because the runner is repository-scoped to RH-Spine
+  Netcup backend:
+    exact-blob-manifest RH-Spine relay
   local Lean execution:
     NOT_PERFORMED
 
@@ -110,6 +136,6 @@ SPINAL INDEX
     FEFFERMAN_B_NOT_A
 
 [NEXT-CONSTRUCTION]
-  externally validate MATHLIB-CUTOUT-0001 against the exact SPINAL revision,
-  then separately authenticate exact Bridge Assembler branches that realize
-  UE000101@1 through UE000105@1, one edge per branch
+  consume the first successful exact-source cutout audit, record its job-count
+  reduction, then separately authenticate exact Bridge Assembler branches that
+  realize UE000101@1 through UE000105@1, one edge per branch
