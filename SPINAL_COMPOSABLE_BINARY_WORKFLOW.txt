@@ -1,0 +1,1180 @@
+DOCUMENT := SPINAL_COMPOSABLE_BINARY_WORKFLOW
+VERSION := 1.0
+STATUS := WORKFLOW_SPECIFICATION
+SCOPE := DIRECT_NETCUP_CONSTRUCTION + EXACT_FINALIZATION + GITHUB_BINARY_PUBLICATION + COMPOSABLE_LEAN_IMPORTS
+
+===============================================================================
+0. PURPOSE
+===============================================================================
+
+SPINAL treats a proved Lean bridge as a reusable compiled theorem module.
+
+The intended cycle is:
+
+  live Lean construction on Netcup
+      -> exact bridge source committed to Git
+      -> clean exact-source final pass on Netcup
+      -> compiled Lean package + authenticated receipt
+      -> GitHub verifies and publishes the unchanged binary package
+      -> another exact-compatible Lean installation imports the package
+      -> larger chains, adapters, and generalized structures are built on top
+
+GitHub Actions is not the primary Lean compiler in this architecture.
+Netcup is the persistent work and finalization machine.
+GitHub is the notary, publication surface, and immutable evidence index.
+
+The workflow preserves the distinction between:
+
+  1. mutable work;
+  2. exact-source final verification;
+  3. binary publication;
+  4. bridge freezing;
+  5. integrated Spine sealing.
+
+No earlier state implies a later state automatically.
+
+===============================================================================
+1. CORE INVARIANTS
+===============================================================================
+
+NO_LOCAL_LEAN_EXECUTION := TRUE
+LOCAL_LEAN_OR_LAKE := FORBIDDEN
+AUTHORIZED_COMPILER := EXTERNAL_NETCUP_LEAN
+PUBLICATION_COMPILER := NONE
+GITHUB_ACTIONS_ROLE := VERIFY_RECEIPT + VERIFY_HASHES + PUBLISH_ARTIFACT
+
+A compiled bridge MUST expose the exact canonical endpoint constants.
+
+A bridge package MUST NOT recreate, shadow, copy, or redefine its source or
+destination endpoint declarations.
+
+A bridge package MUST pin:
+
+  - repository;
+  - branch;
+  - exact source commit;
+  - exact source Git tree;
+  - exact Lean toolchain;
+  - exact Lake manifest;
+  - exact Mathlib revision;
+  - exact source endpoint name;
+  - exact destination endpoint name;
+  - source endpoint interface hash;
+  - destination endpoint interface hash;
+  - exact theorem name;
+  - exact theorem type;
+  - transitive axiom surface;
+  - source-file hashes;
+  - binary-member hashes;
+  - complete archive hash.
+
+A binary package is callable only after GitHub has authenticated and published
+the corresponding NETCUP_FINAL_PASS.
+
+EVERY_BRIDGE_FROZEN alone does not imply SPINE_SEALED.
+
+SPINE_SEALED requires a separate integrated composition build and audit against
+the exact frozen bridge revisions.
+
+===============================================================================
+2. STATUS MODEL
+===============================================================================
+
+SOURCE_CANDIDATE
+  Source exists but has no external compiler evidence.
+
+NETCUP_WORK_PASS
+  The mutable Netcup workspace compiled a candidate successfully.
+  It may be used for iteration and diagnostics only.
+
+TRIGGER_READY
+  Candidate mathematics, exact target, exact source revision, and required
+  audit surface are fixed.
+
+NETCUP_FINAL_PASS
+  A clean Netcup finalization compiled and audited one exact Git commit and
+  produced an immutable authenticated package.
+
+CI_PUBLISHED_BINARY
+  GitHub authenticated the Netcup receipt, verified source and binary hashes,
+  and published the unchanged package as a GitHub artifact.
+
+FROZEN_UNCONDITIONAL
+  An exact bridge A_i -> A_(i+1) has:
+    - matching exact type;
+    - matching endpoint interfaces;
+    - successful Netcup final pass;
+    - GitHub publication;
+    - exact-type audit;
+    - transitive-axiom audit;
+    - no unresolved mathematical premise.
+
+SPINE_FRAGMENT_VERIFIED
+  A composition of one or more frozen bridges compiled and was audited.
+
+SPINE_SEALED
+  Every required bridge is frozen unconditionally and the integrated Spine
+  composition has passed the final exact-source root audit.
+
+Relations:
+
+  SOURCE_CANDIDATE
+      -> NETCUP_WORK_PASS
+      -> TRIGGER_READY
+      -> NETCUP_FINAL_PASS
+      -> CI_PUBLISHED_BINARY
+      -> FROZEN_UNCONDITIONAL
+      -> SPINE_FRAGMENT_VERIFIED
+      -> SPINE_SEALED
+
+Non-implications:
+
+  NETCUP_WORK_PASS      != NETCUP_FINAL_PASS
+  NETCUP_FINAL_PASS     != CI_PUBLISHED_BINARY
+  CI_PUBLISHED_BINARY   != FROZEN_UNCONDITIONAL unless the exact bridge
+                           contract is satisfied
+  FROZEN_UNCONDITIONAL  != SPINE_SEALED
+  CLICKED_CHAIN         != REALIZED_CLICKED_CHAIN
+  CONDITIONAL_CLOSURE   != UNCONDITIONAL_CLOSURE
+
+Signals:
+
+  GREEN_SIGN := CI_PUBLISHED_BINARY with all matching audit requirements
+  "GREEN BRIDGE-CLOSED" := FROZEN_UNCONDITIONAL
+  "!=!" := SPINE_SEALED
+  "!!!!" := final admitted witness closure where applicable
+
+===============================================================================
+3. REPOSITORY AND BRANCH STRUCTURE
+===============================================================================
+
+main
+  Workflow grammar, registries, frozen interface declarations, status, and
+  integrated presentation. No active unfinished bridge payloads.
+
+observer/...
+  B-tier route discovery only.
+
+spine/Spine_NNNN/bottom
+spine/Spine_NNNN/top
+  Canonical nodes, endpoint interfaces, exact bridge signatures, conditional
+  composition harness, and Spine-local status.
+
+bridge_assembler/Spine_NNNN/<layer>/<source>-to-<destination>
+  Exactly one bridge. Exact target:
+      A_i -> A_(i+1)
+
+bridge/<bridge-name>_UNCONDITIONAL
+  Frozen source branch after exact final publication and audit.
+
+archive/bridge_assembler/...
+  Historical working branch after freezing.
+
+seal/Spine_NNNN
+  Pins exact frozen bridge revisions, imports all compiled bridge packages,
+  builds the integrated composition, and audits the root.
+
+Recommended immutable identifiers:
+
+  Endpoint ID:  EP000101@1
+  Bridge ID:    BR000101@1
+  Spine ID:     Spine_0001@1
+  Adapter ID:   AD000101@1
+  Receipt ID:   spinal-<object-id>-<source-short-sha>-<attempt-or-version>
+
+One bridge branch MUST contain one mathematical bridge only.
+
+===============================================================================
+4. CANONICAL ENDPOINT ABI
+===============================================================================
+
+The endpoint modules are the stable ABI of the proof graph.
+
+Example canonical endpoint names:
+
+  Spinal.Spine_0001.Bottom.A3
+  Spinal.Spine_0001.Bottom.A4
+
+Exact bridge signature:
+
+  Spinal.Spine_0001.Bottom.A3
+    -> Spinal.Spine_0001.Bottom.A4
+
+The bridge theorem MUST use those exact constants.
+
+Incorrect:
+
+  structure MyA3Copy where ...
+  structure MyA4Copy where ...
+  theorem bridge : MyA3Copy -> MyA4Copy := ...
+
+Correct:
+
+  import Spinal.Spines.Spine_0001.Bottom.BridgeSignatures
+
+  theorem BR000104 :
+      Spinal.Spine_0001.Bottom.A3 ->
+      Spinal.Spine_0001.Bottom.A4 := by
+    ...
+
+Endpoint interface manifest fields:
+
+  endpoint_id
+  endpoint_version
+  module
+  declaration
+  declaration_kind
+  source_repository
+  source_branch
+  source_commit
+  source_tree
+  source_file
+  source_file_sha256
+  normalized_interface_sha256
+  lean_toolchain
+  lake_manifest_sha256
+  mathlib_revision
+  transitive_axioms
+  supersedes
+  status
+
+The normalized interface hash should cover the exported declaration name and
+type, not comments or formatting.
+
+Changing an endpoint type creates a new endpoint version.
+
+===============================================================================
+5. BRIDGE SOURCE MODULE STRUCTURE
+===============================================================================
+
+Suggested source layout:
+
+  Spinal/Frozen/BR000104/
+    Interface.lean
+    Bridge.lean
+    Audit.lean
+    PACKAGE.json
+    README.txt
+
+Interface.lean:
+  Imports the canonical endpoint/signature module only.
+  Re-exports no copied endpoint declarations.
+
+Bridge.lean:
+  Contains the actual theorem:
+      theorem BR000104 : A3 -> A4 := ...
+
+Audit.lean:
+  Contains:
+      #check BR000104
+      #print BR000104
+      #print axioms BR000104
+  May additionally check source and destination declarations.
+
+PACKAGE.json:
+  Declares exact IDs, names, types, endpoint hashes, source revision, compiler
+  pin, expected axioms, and required package members.
+
+Recommended namespace:
+
+  namespace Spinal.Frozen
+
+  theorem BR000104 :
+      Spinal.Spine_0001.Bottom.A3 ->
+      Spinal.Spine_0001.Bottom.A4 := by
+    ...
+
+  end Spinal.Frozen
+
+Recommended import name for consumers:
+
+  import Spinal.Frozen.BR000104.Bridge
+
+===============================================================================
+6. DIRECT NETCUP WORK LANE
+===============================================================================
+
+Purpose:
+  Fast interactive or batched construction with persistent warm compiler state.
+
+The work lane may:
+
+  - receive candidate source changes;
+  - update a disposable workspace;
+  - compile changed modules;
+  - return complete diagnostics;
+  - retain Mathlib and Lake caches;
+  - retain a Last-Good project build;
+  - discard failed candidates;
+  - estimate source and binary deltas;
+  - detect TRIGGER_READY.
+
+The work lane MUST NOT:
+
+  - publish a green signal;
+  - mark a bridge unconditional;
+  - mutate a frozen bridge;
+  - mutate a sealed Spine;
+  - claim an exact final source revision unless the source is committed;
+  - promote a failed candidate into Last-Good.
+
+Recommended workspace layout:
+
+  /srv/spinal/
+    caches/
+      dependencies/<cache-key>/
+      project/<workspace-id>/last-good/
+    workspaces/
+      <workspace-id>/
+    finalizations/
+      <receipt-id>/
+    artifacts/
+      v1/passes/<receipt-id>/
+
+Recommended workspace identity:
+
+  workspace_id :=
+    repository + branch + object-id + exact toolchain channel
+
+Concurrency:
+
+  - one filesystem lock per mutable workspace;
+  - one finalization lock per receipt ID;
+  - different bridge workspaces may compile in parallel;
+  - a finalization uses a separate clean checkout, never the mutable worktree.
+
+Suggested direct-work request contract:
+
+  request:
+    workspace_id
+    repository
+    branch
+    base_commit
+    target_module
+    candidate_files_or_patch
+    mode := fast | promotion-candidate
+    requested_audits
+
+  response:
+    request_id
+    workspace_id
+    base_commit
+    applied_candidate_sha256
+    compiler_version
+    status
+    diagnostics
+    elapsed_seconds
+    changed_modules
+    build_products
+    last_good_preserved
+    trigger_ready
+
+The direct-work transport may be HTTP, SSH, a queue, or a Git push protocol.
+Its transport is not evidence. Only the final receipt is evidence.
+
+===============================================================================
+7. EXACT NETCUP FINALIZATION
+===============================================================================
+
+Finalization begins only after the candidate source is committed.
+
+Input:
+
+  repository
+  branch
+  source_commit
+  source_tree
+  object_id
+  target_module
+  theorem
+  exact_type
+  expected_axioms
+  receipt_id
+
+Required process:
+
+  1. Create a new clean checkout.
+  2. Checkout the exact source_commit in detached mode.
+  3. Confirm:
+       git status --porcelain = empty
+       git rev-parse HEAD = source_commit
+       git rev-parse HEAD^{tree} = source_tree
+  4. Read the exact lean-toolchain.
+  5. Resolve or restore the exact Lake manifest.
+  6. Verify the Mathlib revision.
+  7. Build the exact bridge or Spine target.
+  8. Run exact-name and exact-type checks.
+  9. Run transitive axiom audit.
+ 10. Optionally run lean4checker on produced project .olean files.
+ 11. Reject unresolved premises outside the exact bridge signature.
+ 12. Package project-owned binary objects.
+ 13. Hash every source file and every bundle member.
+ 14. Write receipt.json.
+ 15. Authenticate the exact receipt bytes.
+ 16. Refuse to overwrite an existing receipt ID.
+ 17. Publish the immutable final-pass objects to Netcup storage.
+
+A failed finalization:
+
+  - does not overwrite Last-Good;
+  - does not produce NETCUP_FINAL_PASS;
+  - does not trigger GitHub publication;
+  - retains diagnostics and the source candidate;
+  - does not fall back to local Lean.
+
+===============================================================================
+8. FINAL PASS OBJECTS
+===============================================================================
+
+Each immutable final pass consists of:
+
+  receipt.json
+  receipt.hmac
+  bundle.tar.gz
+
+Recommended Netcup endpoint:
+
+  GET /v1/passes/<receipt-id>/receipt.json
+  GET /v1/passes/<receipt-id>/receipt.hmac
+  GET /v1/passes/<receipt-id>/bundle.tar.gz
+
+Requirements:
+
+  - HTTPS only;
+  - authenticated read access;
+  - immutable receipt IDs;
+  - no overwrite;
+  - content-type restrictions;
+  - size limits;
+  - complete access log;
+  - artifact digest recorded before publication.
+
+Authentication v1:
+
+  receipt.hmac :=
+    HMAC-SHA256(NETCUP_RECEIPT_HMAC_KEY, exact receipt.json bytes)
+
+Future strengthening may replace or supplement HMAC with a public-key
+signature. A public-key signature is preferable when independent external
+consumers must verify the receipt without sharing a secret.
+
+===============================================================================
+9. RECEIPT.JSON REQUIRED FIELDS
+===============================================================================
+
+Minimum receipt fields:
+
+  schema
+  receipt_id
+  result
+  created_utc
+  workspace_id
+
+  repository
+  branch
+  source_commit
+  source_tree
+
+  object_kind
+  object_id
+  object_version
+
+  source_endpoint:
+    endpoint_id
+    module
+    declaration
+    exact_type
+    interface_sha256
+
+  destination_endpoint:
+    endpoint_id
+    module
+    declaration
+    exact_type
+    interface_sha256
+
+  target_module
+  theorem
+  exact_type
+  axioms
+
+  toolchain
+  lean_version_output
+  lake_manifest_sha256
+  mathlib_revision
+
+  build:
+    command
+    elapsed_seconds
+    log_sha256
+    exit_code
+
+  audit:
+    command
+    elapsed_seconds
+    log_sha256
+    exact_name_pass
+    exact_type_pass
+    transitive_axiom_pass
+    unresolved_premises
+    lean4checker_pass
+
+  source_files:
+    path -> sha256
+
+  bundle_members:
+    path -> sha256
+
+  bundle_sha256
+  bundle_bytes
+
+  finalization_software:
+    repository
+    commit
+    script_sha256
+
+Required values for an unconditional bridge:
+
+  result = PASS
+  object_kind = BRIDGE
+  exact_type = source endpoint -> destination endpoint
+  unresolved_premises = []
+  exact_name_pass = true
+  exact_type_pass = true
+  transitive_axiom_pass = true
+
+===============================================================================
+10. BINARY BUNDLE CONTRACT
+===============================================================================
+
+The certified archive is a gzip-compressed tar file.
+
+Archive safety:
+
+  - regular files only;
+  - no symlinks;
+  - no hard links;
+  - no device files;
+  - no absolute paths;
+  - no ".." traversal;
+  - no duplicate member names;
+  - bounded member count and total size.
+
+Recommended layout:
+
+  metadata/
+    source-commit.txt
+    source-tree.txt
+    object-id.txt
+    theorem.txt
+    exact-type.txt
+    axioms.json
+    lean-toolchain
+    lake-manifest.json
+    mathlib-revision.txt
+    source-files.sha256
+    binary-members.sha256
+
+  logs/
+    dependency.log
+    build.log
+    audit.log
+    lean4checker.log
+    timing.json
+
+  source/
+    exact project-owned bridge source
+    exact audit source
+    exact endpoint interface manifests
+
+  binary/
+    Spinal/Frozen/BR000104/Interface.olean
+    Spinal/Frozen/BR000104/Interface.ilean
+    Spinal/Frozen/BR000104/Bridge.olean
+    Spinal/Frozen/BR000104/Bridge.ilean
+
+The bundle may include additional project-owned dependency .olean/.ilean pairs
+needed to import the bridge.
+
+The complete Mathlib cache need not be included. The exact Mathlib revision and
+Lake manifest MUST be pinned.
+
+For native code packages, additionally pin:
+
+  operating_system
+  architecture
+  libc
+  native_lean_library_version
+  .so/.dll/.dylib/.a/.o hashes
+
+The primary theorem-import protocol should rely on .olean files. The .ilean
+files provide source and language-server metadata.
+
+===============================================================================
+11. GITHUB PUBLICATION WORKFLOW
+===============================================================================
+
+GitHub Actions performs no Lean or Lake command.
+
+Accepted triggers:
+
+  A. Tag:
+       spinal-netcup-pass-<receipt-id>
+     The tag points to the exact source commit named by the receipt.
+
+  B. repository_dispatch:
+       event_type = spinal-netcup-pass
+       client_payload.receipt_id
+       client_payload.source_commit
+
+  C. workflow_dispatch:
+       receipt_id
+       source_commit
+
+Tag triggering is the preferred simple branch-local protocol.
+
+Publication steps:
+
+  1. Resolve receipt_id and source_commit.
+  2. Validate their syntax.
+  3. Checkout the exact source_commit.
+  4. Confirm exact Git commit and tree.
+  5. Mark commit status pending.
+  6. Download receipt.json, receipt.hmac, and bundle.tar.gz.
+  7. Authenticate receipt.json.
+  8. Validate repository, branch, commit, tree, object ID, theorem, exact type,
+     axioms, toolchain, and dependency pins.
+  9. Recompute hashes of every required source file.
+ 10. Safely inspect bundle.tar.gz.
+ 11. Recompute every bundle-member hash.
+ 12. Recompute complete bundle hash and byte size.
+ 13. Upload the unchanged Netcup objects as a GitHub Actions artifact.
+ 14. Write a publication verdict.
+ 15. Mark the source commit status success and point it to the artifact.
+ 16. On any failure, mark the source commit status failure.
+
+Publication output:
+
+  artifact name:
+    spinal-netcup-pass-<source-commit>-<receipt-id>
+
+  commit status context:
+    spinal/netcup-pass-package
+
+GitHub's outer artifact wrapper is not the certified binary. The certified
+object is the unchanged inner bundle.tar.gz and its receipt-recorded SHA-256.
+
+For durable reuse beyond Actions retention, copy the same certified bytes to:
+
+  - a GitHub Release asset;
+  - GHCR as an OCI artifact;
+  - immutable Netcup object storage;
+  - or another content-addressed archival store.
+
+All locations MUST record the same bundle_sha256.
+
+===============================================================================
+12. BRIDGE FREEZE PROCEDURE
+===============================================================================
+
+After CI_PUBLISHED_BINARY:
+
+  1. Confirm publication artifact digest.
+  2. Confirm receipt ID and source commit.
+  3. Confirm exact source/destination endpoint versions.
+  4. Confirm exact theorem type.
+  5. Confirm transitive axioms.
+  6. Confirm unresolved_premises = [].
+  7. Assign or confirm BRxxxxxx@version.
+  8. Update Spinal/Registry/BRIDGES.json.
+  9. Record artifact locations and bundle digest.
+ 10. Freeze source branch as <bridge-name>_UNCONDITIONAL.
+ 11. Archive the working Bridge Assembler branch.
+ 12. Prohibit mutation of the frozen bridge revision.
+
+A frozen bridge registry entry should contain:
+
+  bridge_id
+  version
+  spine
+  layer
+  source_endpoint_id
+  destination_endpoint_id
+  source_module
+  destination_module
+  theorem_module
+  theorem_name
+  exact_type
+  source_commit
+  source_tree
+  receipt_id
+  bundle_sha256
+  artifact_urls
+  toolchain
+  lake_manifest_sha256
+  mathlib_revision
+  axioms
+  status = FROZEN_UNCONDITIONAL
+  supersedes
+  frozen_utc
+
+===============================================================================
+13. DOWNSTREAM CONSUMER PROTOCOL
+===============================================================================
+
+A downstream Lean project may consume a frozen package only when it matches:
+
+  - exact Lean toolchain;
+  - exact or declared-compatible Lake manifest;
+  - exact Mathlib revision;
+  - canonical endpoint modules;
+  - module directory layout;
+  - package bundle digest.
+
+Installation:
+
+  1. Download the certified bundle.
+  2. Verify receipt signature/HMAC according to the consumer trust policy.
+  3. Verify bundle SHA-256.
+  4. Verify every member SHA-256.
+  5. Unpack under a dedicated package root.
+  6. Add the package's lib/lean or binary import root to the Lean/Lake search
+     path, or register it as a Lake package.
+  7. Import the frozen module.
+  8. Check the exported theorem name and exact type.
+  9. Optionally run lean4checker.
+
+Example:
+
+  import Spinal.Frozen.BR000104.Bridge
+
+  #check Spinal.Frozen.BR000104
+  -- Spinal.Frozen.BR000104 :
+  --   Spinal.Spine_0001.Bottom.A3 ->
+  --   Spinal.Spine_0001.Bottom.A4
+
+Lean imports the compiled .olean environment. It does not need to re-elaborate
+the internal bridge proof.
+
+A generic "Lean 4.33" label is insufficient. The normal compatibility unit is
+the exact toolchain, for example:
+
+  leanprover/lean4:v4.33.1
+
+===============================================================================
+14. CHAIN ASSEMBLY FROM FROZEN BRIDGES
+===============================================================================
+
+Assume the following frozen modules:
+
+  BR000101 : A0 -> A1
+  BR000102 : A1 -> A2
+  BR000103 : A2 -> A3
+  BR000104 : A3 -> A4
+  BR000105 : A4 -> A5
+
+Composition module:
+
+  import Spinal.Frozen.BR000101.Bridge
+  import Spinal.Frozen.BR000102.Bridge
+  import Spinal.Frozen.BR000103.Bridge
+  import Spinal.Frozen.BR000104.Bridge
+  import Spinal.Frozen.BR000105.Bridge
+
+  namespace Spinal.Seals.Spine_0001
+
+  theorem bottom_chain : A0 -> A5 := by
+    intro h0
+    exact BR000105
+      (BR000104
+        (BR000103
+          (BR000102
+            (BR000101 h0))))
+
+  end Spinal.Seals.Spine_0001
+
+The seal branch MUST pin each bridge by:
+
+  bridge ID
+  bridge version
+  frozen source commit
+  receipt ID
+  bundle SHA-256
+  endpoint versions
+
+The integrated seal must:
+
+  - install exact frozen packages;
+  - build the composition module;
+  - check the exact root type;
+  - audit root transitive axioms;
+  - verify no conditional endpoint input remains;
+  - publish an integrated Spine package and receipt.
+
+Only this final integrated pass may set SPINE_SEALED.
+
+===============================================================================
+15. GENERALIZED STRUCTURES THROUGH ADAPTERS
+===============================================================================
+
+Frozen bridges can be reused outside their original Spine through explicit
+adapters.
+
+Suppose:
+
+  adapt_in  : B2 -> A3
+  BR000104  : A3 -> A4
+  adapt_out : A4 -> B3
+
+Then:
+
+  theorem generalized_bridge : B2 -> B3 := by
+    intro h
+    exact adapt_out (BR000104 (adapt_in h))
+
+The generalized structure must preserve explicit premises.
+
+An adapter package follows the same binary protocol and pins:
+
+  source external endpoint
+  canonical internal endpoint
+  exact adapter type
+  exact source and destination interface hashes
+  toolchain and dependency closure
+  receipt and binary digest
+
+No hidden premise may enter through:
+
+  - typeclass inference;
+  - an opaque certificate not represented in the exact type;
+  - an unregistered endpoint copy;
+  - a source-tree mismatch;
+  - a binary package from a different endpoint version.
+
+Generalized construction graph:
+
+  canonical endpoint packages
+      -> frozen bridge packages
+      -> frozen Spine fragments
+      -> explicit adapter packages
+      -> generalized structures
+      -> integrated generalized seals
+
+===============================================================================
+16. REGISTRIES
+===============================================================================
+
+Required or recommended registries:
+
+  Spinal/Registry/ENDPOINTS.json
+    Canonical endpoint ABI entries.
+
+  Spinal/Registry/BRIDGES.json
+    Frozen bridge entries and artifact locations.
+
+  Spinal/Registry/ADAPTERS.json
+    Cross-Spine and generalized endpoint adapters.
+
+  Spinal/Registry/SPINES.json
+    Ordered nodes, pinned bridges, reach, and seal status.
+
+  Spinal/Registry/TRIGGER_EVENTS.json
+    Trigger-ready, Netcup-final, publication, failure, and certification events.
+
+  Spinal/Registry/ARTIFACTS.json
+    Receipt IDs, bundle hashes, GitHub artifact IDs, Release/GHCR/Netcup
+    locations, retention, and supersession.
+
+  Spinal/Registry/TOOLCHAINS.json
+    Supported exact Lean, Lake, Mathlib, OS, and architecture combinations.
+
+Registry records MUST distinguish:
+
+  source identity
+  theorem identity
+  endpoint identity
+  binary identity
+  publication identity
+  seal identity
+
+===============================================================================
+17. CACHE AND PERFORMANCE MODEL
+===============================================================================
+
+Netcup persistent caches:
+
+  dependency cache:
+    keyed by schema + exact lean-toolchain + exact lake-manifest + platform
+
+  project Last-Good cache:
+    keyed by workspace + exact dependency key
+
+  frozen package cache:
+    keyed by bundle_sha256
+
+Work builds may copy Last-Good into a disposable run directory.
+
+On success:
+  promote disposable build to Last-Good atomically.
+
+On failure:
+  delete disposable build and preserve previous Last-Good.
+
+Finalization MUST NOT trust mutable work outputs without rebuilding or
+revalidating them in the clean exact-source finalization workspace.
+
+The objective is:
+
+  old frozen theorem packages are imported
+  +
+  only new bridge/adapter/composition modules are elaborated
+  =
+  small delta builds for larger structures
+
+===============================================================================
+18. FAILURE MODES
+===============================================================================
+
+SOURCE_COMMIT_MISMATCH
+  Receipt commit differs from checked-out commit.
+
+SOURCE_TREE_MISMATCH
+  Receipt tree differs from checked-out tree.
+
+ENDPOINT_INTERFACE_MISMATCH
+  Bridge endpoint hash differs from canonical endpoint registry.
+
+THEOREM_TYPE_MISMATCH
+  Exported theorem type differs from bridge signature.
+
+AXIOM_SURFACE_MISMATCH
+  Audit differs from expected or permitted axioms.
+
+UNRESOLVED_PREMISE
+  Exact theorem type contains an unindexed mathematical premise.
+
+TOOLCHAIN_MISMATCH
+  Consumer or finalizer uses the wrong exact Lean toolchain.
+
+DEPENDENCY_MISMATCH
+  Lake manifest or Mathlib revision differs.
+
+SOURCE_HASH_MISMATCH
+  A required source file differs from the receipt.
+
+BUNDLE_HASH_MISMATCH
+  Downloaded bundle differs from the receipt.
+
+BUNDLE_MEMBER_MISMATCH
+  One archive member differs from the receipt.
+
+UNSAFE_ARCHIVE
+  Link, traversal, duplicate path, device, or size violation.
+
+RECEIPT_AUTHENTICATION_FAILURE
+  HMAC or signature does not authenticate receipt.json.
+
+RECEIPT_ID_REUSE
+  An immutable receipt ID already exists.
+
+GITHUB_PUBLICATION_FAILURE
+  Netcup final pass exists, but no CI_PUBLISHED_BINARY exists.
+
+ARTIFACT_EXPIRED_WITHOUT_DURABLE_MIRROR
+  Actions artifact is no longer available and no immutable mirror exists.
+
+Any failure:
+
+  - blocks promotion;
+  - preserves the candidate;
+  - preserves prior Last-Good and frozen packages;
+  - records the obstruction;
+  - does not authorize local Lean fallback.
+
+===============================================================================
+19. SECURITY AND TRUST BOUNDARY
+===============================================================================
+
+Netcup is trusted to execute Lean and produce the initial final-pass evidence.
+
+GitHub independently verifies:
+
+  - receipt authentication;
+  - exact source commit and tree;
+  - source-file hashes;
+  - exact declared theorem/type/axioms;
+  - archive safety;
+  - binary member hashes;
+  - complete bundle hash.
+
+GitHub does not independently recompile Lean in this workflow.
+
+Therefore the certification claim is:
+
+  "GitHub authenticated and published the exact binary and exact receipt
+   produced by the authorized Netcup finalizer for this exact source revision."
+
+It is not:
+
+  "GitHub independently reproduced the Lean compilation."
+
+For stronger independent reproducibility, a later optional lane may rebuild the
+same exact source on a second authorized compiler and require matching exported
+theorem/type/axiom receipts. Byte-identical .olean output should not be assumed
+unless the build is deliberately made reproducible.
+
+Secrets:
+
+  NETCUP_ARTIFACT_TOKEN
+  NETCUP_RECEIPT_HMAC_KEY
+
+Repository variable:
+
+  NETCUP_ARTIFACT_BASE_URL
+
+Secrets MUST NOT appear in:
+
+  Git history
+  bundle contents
+  logs
+  receipt.json
+  artifact metadata
+
+===============================================================================
+20. CURRENT SPINE_0001 EXAMPLE
+===============================================================================
+
+Current target:
+
+  Spinal.Spine_0001.Bottom.T3RegularNonTimeAnalyticUnforcedNSE
+
+Nodes:
+
+  A0 -> A1 -> A2 -> A3 -> A4 -> A5
+
+Exact bridge signatures:
+
+  E000 : A0 -> A1
+  E001 : A1 -> A2
+  E002 : A2 -> A3
+  E003 : A3 -> A4
+  E004 : A4 -> A5
+
+Conditional endpoint IDs:
+
+  UE000101@1
+  UE000102@1
+  UE000103@1
+  UE000104@1
+  UE000105@1
+
+Conditional root:
+
+  Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal :
+    UE000101Input ->
+    UE000102Input ->
+    UE000103Input ->
+    UE000104Input ->
+    UE000105Input ->
+    A0 ->
+    A5
+
+Planned frozen bridges:
+
+  BR000101 : A0 -> A1
+  BR000102 : A1 -> A2
+  BR000103 : A2 -> A3
+  BR000104 : A3 -> A4
+  BR000105 : A4 -> A5
+
+The Mathlib dependency boundary is:
+
+  Spinal.Spines.Spine_0001.Bottom.MathlibCutout
+
+Current mathematical meaning:
+
+  the conditional chain exists structurally;
+  the five unconditional bridge implementations remain separate objectives;
+  the Spine is not sealed until all five are frozen and the integrated root is
+  externally finalized and published.
+
+===============================================================================
+21. REQUIRED IMPLEMENTATION COMPONENTS
+===============================================================================
+
+Repository-side components:
+
+  [x] canonical endpoint and bridge-signature modules
+  [x] Mathlib cutout boundary
+  [x] Netcup finalization script
+  [x] receipt schema
+  [x] GitHub receipt/bundle verifier
+  [x] GitHub publication workflow
+  [x] direct-Netcup workflow documentation
+  [ ] endpoint registry with stable ABI hashes
+  [ ] adapter registry
+  [ ] durable artifact registry
+  [ ] automated frozen-bridge registry update
+  [ ] consumer installation helper
+  [ ] integrated seal-package workflow
+  [ ] example downstream consumer project
+
+Netcup-side components:
+
+  [ ] persistent SPINAL workspace manager
+  [ ] direct candidate submission transport
+  [ ] fast changed-module compile operation
+  [ ] Last-Good cache manager
+  [ ] exact clean finalization operation
+  [ ] immutable artifact store
+  [ ] HTTPS artifact service
+  [ ] authentication and access logging
+  [ ] automatic Git tag or repository_dispatch publication trigger
+  [ ] garbage-collection policy that never deletes frozen artifacts
+
+GitHub configuration:
+
+  [ ] NETCUP_ARTIFACT_BASE_URL variable
+  [ ] NETCUP_ARTIFACT_TOKEN secret
+  [ ] NETCUP_RECEIPT_HMAC_KEY secret
+  [ ] workflow available on the intended trigger revision/default branch
+  [ ] artifact retention and durable mirroring policy
+  [ ] commit status or required-check policy where appropriate
+
+===============================================================================
+22. RECOMMENDED NEXT STEPS
+===============================================================================
+
+1. Configure the Netcup SPINAL workspace.
+2. Configure the immutable HTTPS pass store.
+3. Add the three GitHub variable/secret values.
+4. Run the first exact-source finalization for the Mathlib-cutout clicked chain.
+5. Push:
+     spinal-netcup-pass-<receipt-id>
+   at the exact finalized source commit.
+6. Confirm GitHub publishes the unchanged bundle.
+7. Build a tiny external consumer project that imports the published .olean.
+8. Record the consumer pass in ARTIFACTS.json.
+9. Create the first exact Bridge Assembler branch.
+10. Freeze one bridge as BRxxxxxx@1.
+11. Assemble a two-bridge or multi-bridge fragment using only frozen binaries.
+12. Create the seal branch only after every required bridge is frozen.
+
+===============================================================================
+23. ENDPOINT
+===============================================================================
+
+The architectural endpoint is:
+
+  "A closed Lean bridge is a content-addressed, exact-interface theorem module
+   that can be imported by another exact-compatible Lean compiler and composed
+   into larger verified structures without re-elaborating the bridge proof."
+
+The project-level endpoint is:
+
+  canonical endpoints
+      + frozen unconditional bridge binaries
+      + explicit adapters
+      + integrated exact-source composition audits
+      =
+  reusable generalized Lean proof structures.
