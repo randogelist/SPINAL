@@ -22,7 +22,7 @@ concurrency:
 jobs:
   verify:
     name: "[SPINAL][Spine_0001][BOTTOM] exact-source cutout audit"
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - name: Checkout exact SPINAL revision
