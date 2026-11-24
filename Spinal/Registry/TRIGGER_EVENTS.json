@@ -1,5 +1,5 @@
 {
-  "schema": "spinal-trigger-events-v1",
+  "schema": "spinal-trigger-events-v2",
   "protocol": {
     "working_lane": {
       "backend": "NETCUP_DIRECT_OR_RELAY",
@@ -19,7 +19,8 @@
         "CLOSED_UNCONDITIONAL",
         "CLICKED_CHAIN",
         "ENDPOINT_REALIZED",
-        "SPINE_SEALED"
+        "SPINE_SEALED",
+        "CALLABLE_BINARY"
       ]
     },
     "final_ci_lane": {
@@ -37,8 +38,29 @@
       "success_status": "CI_CERTIFIED",
       "failure_status": "CI_FAILED"
     },
+    "bridge_closure_extension": {
+      "applies_to": "BRIDGE_CLOSURE",
+      "binary_protocol": "SPINAL_BRIDGE_BINARY_V1",
+      "additional_required_checks": [
+        "SOURCE_ENDPOINT_INTERFACE_HASH",
+        "DESTINATION_ENDPOINT_INTERFACE_HASH",
+        "SOURCE_TREE_HASH",
+        "COMPILED_OLEAN_ILEAN_PAIRS",
+        "DETERMINISTIC_BINARY_ARCHIVE",
+        "PER_FILE_SHA256",
+        "PACKAGE_SELF_VERIFICATION",
+        "GITHUB_ARTIFACT_DIGEST",
+        "IMMUTABLE_GHCR_DIGEST",
+        "CI_GENERATED_BRIDGE_INDEX_ENTRY",
+        "ARCHIVE_BRANCH_PIN"
+      ],
+      "success_status": "FROZEN_UNCONDITIONAL",
+      "callable": true,
+      "green_signal": "🟢 BRIDGE-CLOSED",
+      "registry": "Spinal/Registry/BRIDGES.json"
+    },
     "green_sign": "🟢",
-    "green_sign_rule": "Only CI_CERTIFIED trigger events may emit the green sign."
+    "green_sign_rule": "Only CI_CERTIFIED trigger events may emit the green sign. A bridge closure additionally requires a verified SPINAL_BRIDGE_BINARY_V1 package before it is callable."
   },
   "trigger_kinds": [
     "BRIDGE_CLOSURE",
@@ -53,7 +75,8 @@
     "CI_REQUESTED",
     "CI_RUNNING",
     "CI_FAILED",
-    "CI_CERTIFIED"
+    "CI_CERTIFIED",
+    "FROZEN_UNCONDITIONAL"
   ],
   "events": [
     {
