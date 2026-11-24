@@ -1,7 +1,10 @@
 name: "[SPINAL][Spine_0001][PUBLISH-NETCUP-PASS]"
-run-name: "[SPINAL][NETCUP-PASS→ARTIFACT] ${{ github.event.client_payload.receipt_id || inputs.receipt_id }}"
+run-name: "[SPINAL][NETCUP-PASS→ARTIFACT] ${{ github.ref_name }}"
 
 on:
+  push:
+    tags:
+      - 'spinal-netcup-pass-*'
   repository_dispatch:
     types:
       - spinal-netcup-pass
@@ -21,7 +24,7 @@ permissions:
   statuses: write
 
 concurrency:
-  group: "spinal-netcup-package-${{ github.event.client_payload.source_commit || inputs.source_commit }}"
+  group: "spinal-netcup-package-${{ github.ref }}"
   cancel-in-progress: false
 
 jobs:
@@ -30,24 +33,42 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      NETCUP_RECEIPT_ID: ${{ github.event.client_payload.receipt_id || inputs.receipt_id }}
-      NETCUP_SOURCE_COMMIT: ${{ github.event.client_payload.source_commit || inputs.source_commit }}
+      DISPATCH_RECEIPT_ID: ${{ github.event.client_payload.receipt_id || inputs.receipt_id }}
+      DISPATCH_SOURCE_COMMIT: ${{ github.event.client_payload.source_commit || inputs.source_commit }}
       NETCUP_ARTIFACT_BASE_URL: ${{ vars.NETCUP_ARTIFACT_BASE_URL }}
       NETCUP_ARTIFACT_TOKEN: ${{ secrets.NETCUP_ARTIFACT_TOKEN }}
       NETCUP_RECEIPT_HMAC_KEY: ${{ secrets.NETCUP_RECEIPT_HMAC_KEY }}
 
     steps:
-      - name: Validate dispatch coordinates
+      - name: Resolve and validate publication coordinates
+        id: coordinates
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import os
           import re
 
-          receipt_id = os.environ["NETCUP_RECEIPT_ID"]
-          source_commit = os.environ["NETCUP_SOURCE_COMMIT"]
+          event = os.environ["GITHUB_EVENT_NAME"]
+          if event == "push":
+              prefix = "spinal-netcup-pass-"
+              ref_name = os.environ["GITHUB_REF_NAME"]
+              assert ref_name.startswith(prefix), ref_name
+              receipt_id = ref_name[len(prefix):]
+              source_commit = os.environ["GITHUB_SHA"]
+          else:
+              receipt_id = os.environ.get("DISPATCH_RECEIPT_ID", "")
+              source_commit = os.environ.get("DISPATCH_SOURCE_COMMIT", "")
+
           assert re.fullmatch(r"[A-Za-z0-9._-]{1,128}", receipt_id), receipt_id
           assert re.fullmatch(r"[0-9a-f]{40}", source_commit), source_commit
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write(f"receipt_id={receipt_id}\n")
+              handle.write(f"source_commit={source_commit}\n")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as handle:
+              handle.write(f"NETCUP_RECEIPT_ID={receipt_id}\n")
+              handle.write(f"NETCUP_SOURCE_COMMIT={source_commit}\n")
+
           print(f"NETCUP_RECEIPT_ID={receipt_id}")
           print(f"NETCUP_SOURCE_COMMIT={source_commit}")
           PY
@@ -55,7 +76,7 @@ jobs:
       - name: Checkout the exact SPINAL source revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ env.NETCUP_SOURCE_COMMIT }}
+          ref: ${{ steps.coordinates.outputs.source_commit }}
           fetch-depth: 1
           persist-credentials: false
           clean: true

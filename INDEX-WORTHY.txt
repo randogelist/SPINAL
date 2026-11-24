@@ -72,6 +72,8 @@ SPINAL INDEX
 [GITHUB-PUBLICATION]
   workflow:
     .github/workflows/spine-0001-bottom-ci.yml
+  primary trigger:
+    lightweight tag spinal-netcup-pass-<receipt-id> at exact source commit
   role:
     authenticate Netcup final pass
     match exact SPINAL source commit and tree

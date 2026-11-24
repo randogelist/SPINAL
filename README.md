@@ -79,7 +79,14 @@ The final GitHub workflow does not execute Lean or Lake. It:
 5. attaches `spinal/netcup-pass-package` to the source commit and points it to
    the published artifact.
 
-The explicit call remains:
+The immediate branch-local trigger is a lightweight tag pointing to the exact
+source commit:
+
+```text
+spinal-netcup-pass-<receipt-id>
+```
+
+The explicit command remains:
 
 ```text
 CI call <trigger-id>
@@ -295,10 +302,10 @@ A5
 Therefore the current branch remains:
 
 ```text
-CLICK_CANDIDATE        = TRUE
-CLICKED_CHAIN          = FALSE
+CLICK_CANDIDATE       = TRUE
+CLICKED_CHAIN         = FALSE
 REALIZED_CLICKED_CHAIN = FALSE
-SPINE_SEALED           = FALSE
+SPINE_SEALED          = FALSE
 ```
 
 ## Current obstruction

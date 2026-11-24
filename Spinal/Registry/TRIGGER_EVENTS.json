@@ -49,7 +49,6 @@
     },
     "github_publication_lane": {
       "explicit_call": "CI call <trigger-id>",
-      "automatic_call": "repository_dispatch: spinal-netcup-pass",
       "backend": "GITHUB_ACTIONS_PUBLICATION_ONLY",
       "required_checks": [
         "AUTHENTICATE_NETCUP_RECEIPT",
@@ -65,7 +64,9 @@
         "lake"
       ],
       "success_status": "CI_CERTIFIED",
-      "failure_status": "CI_PUBLICATION_FAILED"
+      "failure_status": "CI_PUBLICATION_FAILED",
+      "primary_trigger": "push lightweight tag spinal-netcup-pass-<receipt-id> at exact source commit",
+      "optional_trigger": "repository_dispatch: spinal-netcup-pass after workflow exists on default branch"
     },
     "bridge_closure_extension": {
       "applies_to": "BRIDGE_CLOSURE",

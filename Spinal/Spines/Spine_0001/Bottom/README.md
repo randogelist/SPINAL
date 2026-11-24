@@ -68,10 +68,12 @@ The GitHub workflow
 .github/workflows/spine-0001-bottom-ci.yml
 ```
 
-does not compile Lean. It verifies the Netcup final-pass receipt against the
-exact SPINAL commit, verifies the unchanged binary bundle, uploads it as a
-GitHub Actions artifact, and attaches the
-`spinal/netcup-pass-package` status to the source commit.
+does not compile Lean. A lightweight
+`spinal-netcup-pass-<receipt-id>` tag points to the exact compiled commit and
+starts publication. GitHub verifies the Netcup final-pass receipt against that
+commit, verifies the unchanged binary bundle, uploads it as a GitHub Actions
+artifact, and attaches the `spinal/netcup-pass-package` status to the source
+commit.
 
 The full protocol is specified in
 [`NETCUP_DIRECT_WORK.md`](NETCUP_DIRECT_WORK.md), and the receipt schema is

@@ -66,6 +66,7 @@ bundle.tar.gz
 HMAC-SHA256. The GitHub publication job verifies it with the repository secret
 `NETCUP_RECEIPT_HMAC_KEY`.
 
+
 ## Netcup finalization command
 
 The repository provides a finalizer intended to run inside the authorized
@@ -107,8 +108,19 @@ GitHub stores the base URL in the repository variable
 `NETCUP_ARTIFACT_BASE_URL` and authenticates downloads with the repository
 secret `NETCUP_ARTIFACT_TOKEN`.
 
-A successful Netcup finalizer may start publication with a GitHub
-`repository_dispatch` event:
+The immediate branch-local publication trigger is a lightweight Git tag:
+
+```text
+spinal-netcup-pass-<receipt-id>
+```
+
+The tag must point to the exact source commit named by the receipt. Pushing the
+tag causes GitHub to use the tagged commit as `source_commit`, derive the
+receipt ID from the tag name, verify the Netcup pass, and publish its binary.
+No ordinary source push starts CI.
+
+After this publication workflow also exists on the repository default branch,
+a successful finalizer may alternatively use the `repository_dispatch` event:
 
 ```json
 {
