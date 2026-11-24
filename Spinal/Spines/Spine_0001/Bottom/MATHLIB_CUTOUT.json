@@ -1,5 +1,5 @@
 {
-  "schema": "spinal-mathlib-cutout-v1",
+  "schema": "spinal-mathlib-cutout-v2",
   "scope": "Spinal.Spines.Spine_0001.Bottom.Target",
   "boundary_module": "Spinal.Spines.Spine_0001.Bottom.MathlibCutout",
   "replaces_direct_import": "Mathlib",
@@ -19,6 +19,16 @@
     "ContDiffOn",
     "AnalyticWithinAt"
   ],
-  "candidate_status": "PREPARED_PENDING_EXTERNAL_CI",
+  "candidate_status": "PREPARED_WAITING_NETCUP_FINAL_PASS",
+  "verification_architecture": {
+    "work_lane": "NETCUP_DIRECT_PERSISTENT",
+    "finalization_lane": "NETCUP_EXACT_SOURCE_FINALIZER",
+    "github_lane": "VERIFY_RECEIPT_AND_PUBLISH_BINARY_ONLY",
+    "github_executes_lean": false,
+    "github_executes_lake": false,
+    "receipt_schema": "Spinal/Verification/NETCUP_PASS_RECEIPT.schema.json",
+    "finalizer": "ops/netcup-finalize-pass.py",
+    "verifier": "ops/verify-netcup-pass.py"
+  },
   "local_lean_execution": "NOT_PERFORMED"
 }

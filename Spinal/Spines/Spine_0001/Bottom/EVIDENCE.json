@@ -1,64 +1,89 @@
 {
-  "schema": "spinal-bottom-evidence-v2",
-  "status": "CLICKED_CHAIN",
-  "source": {
-    "repository": "randogelist/SPINAL",
-    "branch": "spine/Spine_0001/bottom",
-    "commit": "db65a318ab3fb02831a9cf36c26da990511851e2"
+  "schema": "spinal-bottom-evidence-v3",
+  "current": {
+    "status": "CLICK_CANDIDATE",
+    "trigger_id": "TRG000002",
+    "purpose": "REVALIDATE_EXACT_CHAIN_AFTER_MATHLIB_CUTOUT",
+    "source_commit": null,
+    "candidate_basis_revision": "46b0d13ebf0b62d7e21fecaef062d7a11940374b",
+    "netcup_final_pass": null,
+    "github_publication": null,
+    "first_obstruction": "DIRECT_NETCUP_FINALIZER_AND_IMMUTABLE_ARTIFACT_ENDPOINT_NOT_CONNECTED"
   },
-  "structural_root": {
-    "theorem": "Spinal.Spine_0001.Bottom.conditional_bottom_closure",
-    "type": "(e000 : E000) -> (e001 : E001) -> (e002 : E002) -> (e003 : E003) -> (e004 : E004) -> A0 -> A5",
-    "prior_run_id": 45287259711
-  },
-  "clicked_root": {
-    "theorem": "Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal",
-    "type": "UE000101Input -> UE000102Input -> UE000103Input -> UE000104Input -> UE000105Input -> A0 -> A5",
-    "input_ids": [
-      "UE000101@1",
-      "UE000102@1",
-      "UE000103@1",
-      "UE000104@1",
-      "UE000105@1"
-    ],
-    "axioms": ["propext", "Classical.choice", "Quot.sound"]
-  },
-  "external_verifier": {
-    "repository": "randogelist/RH-Spine",
-    "branch": "ci/persistent-verifier-cache",
-    "commit": "6c96eb87b86e4fb68ffdc5ff42cc596c994d4c62",
-    "run_id": 45289608209,
-    "job_id": 138094697695,
-    "runner": "rh-spine-main",
-    "result": "PASS"
-  },
-  "toolchain": {
-    "lean": "4.33.1",
-    "mathlib_tag": "v4.33.1"
-  },
-  "timing_seconds": {
-    "dependency": 88,
-    "clicked_chain_build": 309,
-    "audit": 58
-  },
-  "artifact": {
-    "id": 14874650231,
-    "name": "spinal-relay-spine-0001-bottom-click-6c96eb87b86e4fb68ffdc5ff42cc596c994d4c62-1",
-    "sha256": "37fbf2580f07e2e07c421970787b3642f0bb486b95f2dae1248fe7624404d4db"
-  },
-  "line_delta": {
-    "physical_source_lines": 78,
-    "canonical_nonblank_noncomment_lines": 45,
-    "canonical_breakdown": {
-      "conditional_edge_inputs": 28,
-      "clicked_chain_composition": 17
+  "last_good": {
+    "status": "CLICKED_CHAIN",
+    "source": {
+      "repository": "randogelist/SPINAL",
+      "branch": "spine/Spine_0001/bottom",
+      "commit": "db65a318ab3fb02831a9cf36c26da990511851e2"
+    },
+    "structural_root": {
+      "theorem": "Spinal.Spine_0001.Bottom.conditional_bottom_closure",
+      "type": "(e000 : E000) -> (e001 : E001) -> (e002 : E002) -> (e003 : E003) -> (e004 : E004) -> A0 -> A5",
+      "prior_run_id": 45287259711
+    },
+    "clicked_root": {
+      "theorem": "Spinal.Spine_0001.Bottom.conditional_edge_chain_to_goal",
+      "type": "UE000101Input -> UE000102Input -> UE000103Input -> UE000104Input -> UE000105Input -> A0 -> A5",
+      "input_ids": [
+        "UE000101@1",
+        "UE000102@1",
+        "UE000103@1",
+        "UE000104@1",
+        "UE000105@1"
+      ],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "external_verifier": {
+      "repository": "randogelist/RH-Spine",
+      "branch": "ci/persistent-verifier-cache",
+      "commit": "6c96eb87b86e4fb68ffdc5ff42cc596c994d4c62",
+      "run_id": 45289608209,
+      "job_id": 138094697695,
+      "runner": "rh-spine-main",
+      "result": "PASS"
+    },
+    "toolchain": {
+      "lean": "4.33.1",
+      "mathlib_tag": "v4.33.1"
+    },
+    "timing_seconds": {
+      "dependency": 88,
+      "clicked_chain_build": 309,
+      "audit": 58
+    },
+    "artifact": {
+      "id": 14874650231,
+      "name": "spinal-relay-spine-0001-bottom-click-6c96eb87b86e4fb68ffdc5ff42cc596c994d4c62-1",
+      "sha256": "37fbf2580f07e2e07c421970787b3642f0bb486b95f2dae1248fe7624404d4db"
+    },
+    "line_delta": {
+      "physical_source_lines": 78,
+      "canonical_nonblank_noncomment_lines": 45,
+      "canonical_breakdown": {
+        "conditional_edge_inputs": 28,
+        "clicked_chain_composition": 17
+      }
     }
+  },
+  "publication_architecture": {
+    "netcup_work_result": "NETCUP_WORK_PASS",
+    "netcup_final_result": "NETCUP_FINAL_PASS",
+    "github_role": "VERIFY_RECEIPT_AND_PUBLISH_BINARY_ONLY",
+    "github_status_context": "spinal/netcup-pass-package",
+    "github_executes_lean": false,
+    "github_executes_lake": false
   },
   "limits": {
     "implemented_edges": 0,
     "unconditional_edges": 0,
     "unknown_structural_gaps": 0,
-    "clicked_chain": true,
+    "current_clicked_chain": false,
+    "last_good_clicked_chain": true,
     "realized_clicked_chain": false,
     "spine_sealed": false
   }
