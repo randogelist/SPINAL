@@ -1,0 +1,41 @@
+{
+  "schema": "SPINAL_BRIDGE_CALLS_V1",
+  "caller": {
+    "repository": "randogelist/SPINAL",
+    "branch": "bridge_assembler/Spine_0002/junction/B004-to-T003",
+    "source_revision": "<40-hex-caller-revision>",
+    "target_theorem": "Spinal.Spine_0002.Junction.bridge"
+  },
+  "compatibility": {
+    "lean_toolchain": "leanprover/lean4:v4.33.1",
+    "lean_binary_sha256": "<sha256>",
+    "mathlib_revision": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "lake_manifest_sha256": "<sha256>"
+  },
+  "max_parallel_workers": 8,
+  "internal_workers_per_bridge": 1,
+  "calls": [
+    {
+      "call_id": "BR000001@1",
+      "role": "source-normalization",
+      "required_source_declaration": "Spinal.Spine_0002.Junction.B004",
+      "required_destination_declaration": "Spinal.Tools.NormalizedB004"
+    },
+    {
+      "call_id": "BR000014@2",
+      "role": "analytic-transfer",
+      "required_source_declaration": "Spinal.Tools.NormalizedB004",
+      "required_destination_declaration": "Spinal.Tools.TransferState"
+    },
+    {
+      "call_id": "BR000031@1",
+      "role": "target-adapter",
+      "required_source_declaration": "Spinal.Tools.TransferState",
+      "required_destination_declaration": "Spinal.Spine_0002.Junction.T003"
+    }
+  ],
+  "deterministic_import_order": "SORT_BY_CALL_ID",
+  "require_every_call": true,
+  "allow_source_rebuild_fallback": false,
+  "final_integrated_ci_required": true
+}
