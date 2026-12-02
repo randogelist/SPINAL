@@ -11,6 +11,7 @@
   "source_observer": "observer/global/fefferman-b-regular-nontime-analytic@c4c85cd3c107c16e29909e98063544134e5163b6",
   "exact_target": "Define A0 through A5 and externally verify the conditional A0-to-A5 composition harness for the witnessed T3 regular non-time-analytic unforced NSE target.",
   "merge_destination": "main presentation after review; unconditional edges merge separately only after their own audits",
-  "ci_scope": "External branch CI for target, node, conditional-composition, exact-type, and axiom-surface checks",
-  "scope_change_requires_reauthentication": true
+  "ci_scope": "WSL-Leaner E: for provider work. Exact-source checks and audits require their applicable authorization.",
+  "scope_change_requires_reauthentication": true,
+  "current_ci_routing": "CI_ROUTING.json"
 }
