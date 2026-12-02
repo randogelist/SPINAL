@@ -1,5 +1,9 @@
 # SPINAL
 
+Use [CI_ROUTING.json](CI_ROUTING.json) for new provider work on WSL-Leaner. The native cache on E: holds generated binaries. GitHub artifact uploads and Netcup dispatch are disabled.
+
+New provider work targets the private WSL2 distribution Leaner on E:. If the runner is unavailable, the work stays pending. Netcup dispatch and fallback are retired. This routing change does not authorize Lean, Lake or kernel execution.
+
 SPINAL manages Lean theorem programs as presented chains of nodes, conditional or unconditional edges, reusable endpoint tools, observer routes, bridge assemblers, archives, and final seals. The repository is still an architecture-learning project; no CI is configured and no new mathematical claim is asserted here.
 
 ## Main commands
